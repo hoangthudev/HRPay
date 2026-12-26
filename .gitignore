@@ -1,0 +1,12 @@
+/build/
+/data/local/
+*.exe
+*.o
+*.obj
+*.pdb
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*

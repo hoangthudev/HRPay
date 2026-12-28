@@ -15,7 +15,7 @@ Script biên dịch tất cả tệp .cpp trong src. Chạy lại sau khi sửa 
 
 ## Tổ chức mã nguồn
 
-`src/main.cpp` tạo đối tượng `HRPaySystem` và gọi `run()` để khởi động ứng dụng. Hiện chương trình chỉ in tên ứng dụng.
+`src/main.cpp` tạo `hr::HRPaySystem`, truyền vào `hr::ConsoleMenu` và gọi `menu.run()`. Hiện chương trình chỉ in tên ứng dụng, chưa mở kết nối SQLite.
 
 Mỗi mô-đun có thư mục khai báo trong `include/` và thư mục cài đặt trong `src/`. Ví dụ, khai báo lớp nhân viên trong `include/employee/Employee.h`, cài đặt trong `src/employee/Employee.cpp` và dùng `#include "employee/Employee.h"`. Thêm include guard cho mỗi tệp .h.
 

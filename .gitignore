@@ -1,12 +1,29 @@
+# Build
 /build/
-/data/local/
 *.exe
 *.o
 *.obj
-*.pdb
-.vs/
+
+# Database
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Runtime data
+/data/*
+!/data/.gitkeep
+
+# Export files
+/exports/*
+!/exports/.gitkeep
+
+# IDE
+*.layout
+*.win
 .vscode/
 .idea/
-.DS_Store
+
+# Operating system
 Thumbs.db
-~$*
+.DS_Store

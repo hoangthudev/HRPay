@@ -8,27 +8,33 @@ Cài g++ hỗ trợ C++17 và thêm thư mục chứa g++ vào PATH. Mở PowerS
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-.\build\hrpay.exe
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 ```
 
 Script biên dịch tất cả tệp .cpp trong src. Chạy lại sau khi sửa mã nguồn.
 
 ## Tổ chức mã nguồn
 
-`src/main.cpp` tạo các đối tượng, kết nối các tầng và khởi động menu. Khi người dùng nhập mã nhân viên, giao diện gọi service để xử lý yêu cầu. Service dùng repository để tìm nhân viên và gọi phương thức của model để tính lương.
+`src/main.cpp` tạo đối tượng `HRPaySystem` và gọi `run()` để khởi động ứng dụng. Hiện chương trình chỉ in tên ứng dụng.
 
-| Thư mục | Trách nhiệm | Ví dụ lớp dự kiến |
-| --- | --- | --- |
-| model | Biểu diễn đối tượng, kiểm tra dữ liệu của từng đối tượng và định nghĩa cách tính lương theo loại nhân viên | Employee, AttendanceRecord |
-| repository | Lưu, tìm và cập nhật nhân viên hoặc bản ghi chấm công | EmployeeRepository, AttendanceRepository |
-| service | Kiểm tra trùng mã, xử lý chấm công và lập bảng lương tháng | EmployeeService, PayrollService |
-| ui | Hiển thị menu, nhận dữ liệu và in kết quả | ConsoleMenu |
+Mỗi mô-đun có thư mục khai báo trong `include/` và thư mục cài đặt trong `src/`. Ví dụ, khai báo lớp nhân viên trong `include/employee/Employee.h`, cài đặt trong `src/employee/Employee.cpp` và dùng `#include "employee/Employee.h"`. Thêm include guard cho mỗi tệp .h.
 
-Mỗi tầng có thư mục tương ứng trong `include/` và `src/`. Ví dụ, khai báo lớp nhân viên trong `include/model/Employee.h`, cài đặt trong `src/model/Employee.cpp` và dùng `#include "model/Employee.h"`. Thêm include guard cho mỗi tệp .h.
+| Mô-đun | Trách nhiệm dự kiến |
+| --- | --- |
+| employee | Mô hình nhân viên, tính lương theo loại nhân viên và dịch vụ kiểm tra trùng mã |
+| attendance | Bản ghi chấm công và dịch vụ xử lý chấm công |
+| payroll | Lập bảng lương tháng |
+| storage | Các repository lưu, tìm và cập nhật dữ liệu |
+| ui | Hiển thị menu, nhận dữ liệu và gọi các dịch vụ |
+| common | Kiểu dữ liệu và tiện ích dùng chung |
 
-Đặt mã kiểm thử trong `tests/` và dữ liệu mẫu trong `data/samples/`. Git bỏ qua dữ liệu riêng trong `data/local/` và kết quả biên dịch trong `build/`.
+Trong `tests/`, đặt kiểm thử từng mô-đun vào thư mục cùng tên, kiểm thử tích hợp vào `integration/`, đối tượng giả vào `doubles/` và dữ liệu kiểm thử vào `data/`.
+
+Đặt cấu trúc cơ sở dữ liệu trong `database/`, thư viện ngoài trong `libs/` và dữ liệu mẫu trong `data/samples/`. Git bỏ qua dữ liệu riêng trong `data/local/`, báo cáo trong `exports/` và kết quả biên dịch trong `build/`.
 
 ## Làm việc nhóm
+
+Khi dùng Codex, xem [quy ước phát triển](AGENTS.md) và [nhật ký AI](docs/D4-testing/AI-log.md) để tiếp tục công việc từ phiên trước.
 
 1. Cập nhật nhánh main bằng `git pull --ff-only` sau khi đã kết nối GitHub.
 2. Tạo nhánh cho từng việc, ví dụ `git switch -c feature/attendance`.

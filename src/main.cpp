@@ -1,6 +1,7 @@
-#include <iostream>
+#include "HRPaySystem.h"
 
 int main() {
-    std::cout << "HRPay - Human Resource & Payroll Management\n";
+    HRPaySystem app;
+    app.run();
     return 0;
 }

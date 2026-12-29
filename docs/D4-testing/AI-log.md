@@ -6,33 +6,68 @@
 - Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` thành công, sau đó chạy `.\build\hrpay.exe` và thấy đúng dòng `HRPay - Human Resource & Payroll Management`.
 - Đã kiểm tra `git diff --check` và `git status --short`. Chưa có kiểm thử riêng trong tests. Chưa kiểm tra lưu dữ liệu hay menu tương tác vì hiện chỉ có khung khởi động.
 
-## 2026-12-29 — Issue D3-03 (#35): SalaryInput, SalesEmployee và ConsoleMenu::askSales
+## 2026-12-29 — D3-01 Employee và ValidationException
 
-- **Công việc đã làm** (trên nhánh `feat/tinh-luong-sale`, không sửa `include/`, `build.ps1`, `main.cpp` hay các tệp `.cpp` có sẵn):
-  - Tạo `src/payroll/SalaryInput.cpp`: lấy giờ chuẩn từ `PayPeriod::standardHours()`, kiểm tra giờ công (`E_PAY_HOURS` khi âm/NaN/vô cực, cho phép `H = 0`), kiểm tra doanh số (`DS3` khi âm, phân biệt `0` với chưa nhập, `getSalesAmount()` báo `DS1` khi chưa có), tính `ratio() = min(1.0, totalHours / static_cast<double>(standard))`.
-  - Tạo `src/employee/SalesEmployee.cpp`: tính lương `baseSalary * ratio() + salesAmount * commissionRate / 100.0` (không làm tròn, hoa hồng không nhân `ratio`, kiểm tra `H <= 0` báo `E_PAY_HOURS`, để `DS1` truyền ra ngoài, không xét trạng thái nghỉ trong `calculateSalary`), triển khai `getTypeName()`, `needsSalesAmount()`, `getSalaryInfo()`, `validateSalaryInfo()` (thứ tự `MA5` -> `E_SALARY_FIELDS` -> `LC1` -> `HH1` -> `LC3` -> `HH3`), `updateSalaryInfo()` (kiểm tra đủ mới gán), constructor kiểm tra bước 2–5 qua hàm dùng chung trong namespace ẩn danh (không gọi `ensureActive()` để khôi phục được hồ sơ đã nghỉ).
-  - Tạo `src/ui/SalesInput.cpp`: định nghĩa `ConsoleMenu::askSales(period, id)` dùng `app.requiredSales`, `app.savedSales`, `InputNormalizer::money`, xử lý trim/CR, `H`/`h`/EOF ném `E_CANCEL` thoát hẳn hàm, Enter giữ giá trị cũ (kể cả `0`) hoặc báo `[DS1]`, `"0"` thay được giá trị cũ khác `0`, sai định dạng/âm hiện `[DS2]`/`[DS3]` và hỏi lại đúng người đó.
-  - Tạo lớp mô phỏng trong `tests/doubles/CoreDoubles.cpp`, `tests/doubles/SalesInputDoubles.h`, `tests/doubles/SalesInputDoubles.cpp` và hai bộ kiểm thử `tests/employee/SalesEmployeeTest.cpp`, `tests/ui/SalesInputTest.cpp`.
-- **Lệnh đã chạy và kết quả thực tế**:
-  - `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/payroll/SalaryInput.cpp src/employee/SalesEmployee.cpp tests/doubles/CoreDoubles.cpp tests/employee/SalesEmployeeTest.cpp -o build/SalesEmployeeTest.exe` và chạy `.\build\SalesEmployeeTest.exe`: biên dịch sạch (0 cảnh báo), kết quả **33 PASS, 0 FAIL** (S01–S07, S08 phần gọi trực tiếp `calculateSalary` với `H = 0`, kỳ khác 216 giờ, các ca biên `HH`, `H`, `LCB`, thiếu/thừa cờ, hồ sơ đã nghỉ).
-  - `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp src/ui/SalesInput.cpp tests/doubles/CoreDoubles.cpp tests/doubles/SalesInputDoubles.cpp tests/ui/SalesInputTest.cpp -o build/SalesInputTest.exe` và chạy `.\build\SalesInputTest.exe`: biên dịch sạch (0 cảnh báo), kết quả **12 PASS, 0 FAIL** (M03, giữ/thay giá trị cũ, `"abc"` -> `DS2`, `"-5"` -> `DS3`, `"H"`/`"h"`/EOF -> `E_CANCEL`, hủy ở người thứ hai không trả kết quả dở dang, danh sách rỗng).
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`: không có lỗi/cảnh báo biên dịch; dừng ở bước liên kết (`ld`) với các lỗi `undefined reference` dự kiến tới `Employee`, `ValidationException`, `PayPeriod`, `InputNormalizer::money`, `HRPaySystem::requiredSales` và `HRPaySystem::savedSales`.
-- **Phần dùng mô phỏng**:
-  - `tests/doubles/CoreDoubles.cpp` mô phỏng `ValidationException`, `PayPeriod` (tính giờ chuẩn bằng số ngày không phải Chủ nhật × 8, nên `12/2026` = 216 giờ và `02/2026` = 192 giờ) và các hàm nền của `Employee`.
-  - `tests/doubles/SalesInputDoubles.cpp` mô phỏng `InputNormalizer::money`, `HRPaySystem::requiredSales`, `HRPaySystem::savedSales` và định nghĩa `ConsoleMenu::ConsoleMenu`/`ConsoleMenu::run()` gọi `askSales` (không biên dịch kèm `src/ui/ConsoleMenu.cpp`).
-- **Phần chưa kiểm tra**:
-  - Luồng 3.2 bỏ qua nhân viên 0 giờ trong ca S08 chưa kiểm tra (chờ D3-09 `PayrollManager`).
-  - Tích hợp thực tế với `Employee` (D3-01), `PayPeriod` (D3-02), `InputNormalizer` (D3-05), `PayrollManager`/`PayrollMenu` (D3-09), `HRPaySystem` (D3-10) và `ConsoleMenu` thật (D3-11) chưa kiểm tra.
-  - Chưa chạy `.\build\hrpay.exe` sau thay đổi do `build.ps1` chưa liên kết đủ các mô-đun của thành viên khác.
+- Đối chiếu D1-07, D2-01, D2-03 v2 và phân công D3 trong thư mục Tài liệu cạnh HRPay. Giữ giao diện và kiểu chung, thêm include guard, cài đặt kiểm tra hồ sơ, cập nhật đồng thời, khóa sửa khi nghỉ và ngoại lệ có mã. Dùng E_STATUS theo đề xuất D2-03.
+- Build C++17 và chạy HRPay thành công. Kiểm thử riêng với lớp con mẫu báo `D3-01: PASS`, gồm B02–03, các mã lỗi trường cá nhân, UTF-8, giữ số 0 đầu, cập nhật hợp lệ, bảo toàn dữ liệu khi lỗi và nạp hồ sơ đã nghỉ.
+- Chạy từ thư mục gốc trong PowerShell bằng các lệnh sau.
 
-## 2026-12-29 — Sửa lỗi DS3 trong ConsoleMenu::askSales (D3-03 #35)
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/employee/EmployeeTest.cpp src/employee/Employee.cpp src/common/ValidationException.cpp -o build/employee_test.exe
+if ($LASTEXITCODE -eq 0) { .\build\employee_test.exe }
+git diff --check
+git status --short
+```
 
-- **Lỗi và cách sửa**:
-  - Trước đây `ConsoleMenu::askSales` gán thẳng kết quả `InputNormalizer::money(cleaned, "DS")` vào `result` mà không kiểm tra số âm, nên phụ thuộc vào việc `money()` tự ném `DS3`.
-  - Đã sửa `src/ui/SalesInput.cpp`: sau khi `InputNormalizer::money(cleaned, "DS")` trả về `amount`, nếu `amount < 0` thì in `[DS3] Doanh số không được âm.\n` và `continue` hỏi lại đúng người đó, không lưu vào `result` (vẫn giữ nhánh `catch` như cũ và ném lại `E_CANCEL`).
-  - Đã sửa `tests/doubles/SalesInputDoubles.cpp`: `InputNormalizer::money()` trả về giá trị âm bình thường cho số có dấu `-` (không ném `DS3`, giữ nguyên `DS1` cho rỗng và `DS2` cho sai định dạng/tràn số) để bài thử bắt đúng lỗi ở `askSales`.
-  - Đã bổ sung 4 ca kiểm thử trong `tests/ui/SalesInputTest.cpp` (`"-5"` rồi `"12"`, `"-5"` rồi `"H"`, `"-0"`, doanh số cũ `70.000.000` nhập `"-1"` rồi Enter), giữ nguyên 12 ca cũ.
-- **Lệnh đã chạy và kết quả thực tế**:
-  - `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/payroll/SalaryInput.cpp src/employee/SalesEmployee.cpp tests/doubles/CoreDoubles.cpp tests/employee/SalesEmployeeTest.cpp -o build/SalesEmployeeTest.exe` và `.\build\SalesEmployeeTest.exe`: 0 cảnh báo, **33 PASS, 0 FAIL**.
-  - `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp src/ui/SalesInput.cpp tests/doubles/CoreDoubles.cpp tests/doubles/SalesInputDoubles.cpp tests/ui/SalesInputTest.cpp -o build/SalesInputTest.exe` và `.\build\SalesInputTest.exe`: 0 cảnh báo, **16 PASS, 0 FAIL**.
-  - `git diff --check` và `git status --short`: sạch, không sửa các tệp ngoài phạm vi.
+- Git chỉ cảnh báo chuyển LF sang CRLF. Tên dùng chữ Latin cơ bản và chữ tiếng Việt dựng sẵn. Chưa kiểm thử tích hợp với InputNormalizer, EmployeeManager, SQLite và tính lương kỳ cũ bằng lớp con thật.
+
+## 2026-12-29 — D3-01, giới hạn họ tên theo yêu cầu mới
+
+- Thay quy tắc giữ dấu của D2-01 và D2-03 trong Employee. Chỉ nhận A-Z, a-z và dấu cách, tối thiểu hai từ. Bỏ bảng chữ có dấu và chuyển thông báo lỗi sang tiếng Việt không dấu.
+- Kiểm thử mới thất bại trên mã cũ do tên có dấu được chấp nhận. Sau sửa, build và khởi động HRPay thành công, D3-01 PASS. Đã kiểm tra tên tiếng Anh, tiếng Việt không dấu, khoảng trắng, tên có dấu, tab, gạch nối, mã lỗi và việc giữ nguyên hồ sơ khi cập nhật lỗi.
+- Review cho thấy hàm tạo và cập nhật dùng chung quy tắc. Hồ sơ cũ có tên có dấu cũng sẽ bị từ chối với HT3 khi nạp. Chưa kiểm thử nhập qua menu hay nạp từ SQLite vì ứng dụng mới in tiêu đề. Git chỉ cảnh báo LF/CRLF.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/employee/EmployeeTest.cpp src/employee/Employee.cpp src/common/ValidationException.cpp -o build/employee_test.exe
+if ($LASTEXITCODE -eq 0) { .\build\employee_test.exe }
+git diff --check
+git status --short
+```
+
+## 2026-12-29 — Dọn thư mục và đồng bộ tài liệu D3-01
+
+- Bỏ 5 tệp giữ chỗ trong src/common, src/employee, src/storage, src/ui và tests/employee vì các thư mục đã có mã. Dọn 11 ảnh xem trước Word, 9 tệp đối tượng .cpp.o và thư viện hrpay.a trong build. Nhánh payroll tạo lại các tệp đối tượng và thư viện khi biên dịch. Giữ script, XML, bản nháp và CSV.
+- Sao chép D1-05, D1-07, D2-01, D2-02 v2 và D2-03 v2, kiểm tra khớp bản gốc bằng git hash-object. Cập nhật README, hướng dẫn demo D5, bản review D3-01 và kiểm tra bố cục 4 trang trong Word.
+- Dùng git check-ignore để xác nhận Git nhận CSV trong data/samples và bỏ qua data/local, build, báo cáo xuất và tệp khóa Word. Chạy lại các lệnh build, chạy HRPay và kiểm thử EmployeeTest.cpp như mục D3-01 phía trên. HRPay in tiêu đề, D3-01 PASS. git diff --check và git status --short chỉ ghi nhận cảnh báo chuyển dòng LF sang CRLF và các thay đổi đang làm. Chưa chạy kiểm thử D3-09 trên nhánh payroll.
+
+## 2026-12-29 — Báo cáo từng ca D3-01
+
+- EmployeeTest.cpp in bảng sáu cột, so sánh kết quả từng ca, tiếp tục khi sai và trả mã 1 nếu có lỗi. tests/employee/run.ps1 biên dịch lại rồi lưu bảng vào build/employee-results.md. Cập nhật README, demo và tạo D3-01-Bao-cao-kiem-thu.docx. Đã đối chiếu 76 dòng với kết quả chạy và xem 9 trang trong Word.
+- Chạy từ gốc dự án bằng PowerShell.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1
+git diff --check
+git status --short
+```
+
+- Ứng dụng in tiêu đề. Kiểm thử đạt 76/76. Bản sao tạm biên dịch với -DNDEBUG và cố ý đặt sai kỳ vọng OP09 báo 75/76, vẫn chạy NV07 và trả mã 1. Đã dọn bản sao. Chưa kiểm thử menu, SQLite, chuẩn hóa dữ liệu, trùng mã hoặc công thức lương thực tế.
+
+## 2026-12-29 — Chú thích Todo Tree cho D3-01
+
+- Thêm 59 thẻ [x] D3-01 giải thích Employee, ValidationException, kiểu dữ liệu và kiểm thử. Lưu run.ps1 dưới dạng UTF-8 có BOM để Windows PowerShell đọc tiếng Việt. Giữ nguyên logic.
+- Sandbox chặn ghi hai tệp thực thi. Chạy lại ngoài sandbox thành công, HRPay in tiêu đề và 76/76 ca đạt. Đã kiểm tra mẫu thẻ mặc định của Todo Tree, chưa xem trực tiếp cây trong VS Code.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1 | Select-Object -Last 2
+git diff --check
+git status --short
+```

@@ -11,32 +11,43 @@
 namespace {
 using namespace hr;
 
+// [x] D3-01 static_assert kiểm tra thiết kế Employee ngay lúc biên dịch.
 static_assert(std::is_abstract_v<Employee>);
 static_assert(std::has_virtual_destructor_v<Employee>);
 static_assert(!std::is_copy_constructible_v<Employee>);
 
 // Lớp con mẫu để kiểm tra D3-01 độc lập với các công thức lương.
+// [x] D3-01 TestEmployee cài các hàm thuần ảo để có thể tạo đối tượng kiểm thử.
 class TestEmployee final : public Employee {
 public:
+    // [x] D3-01 TestEmployee dùng hồ sơ hợp lệ mặc định để mỗi ca chỉ cần đổi dữ liệu muốn thử.
     TestEmployee(const Text& id = "NV001", const Text& name = "Do My An",
                  const Text& cid = "001234567890", const Text& phone = "0900000000",
                  EmploymentStatus state = EmploymentStatus::Active)
         : Employee(id, name, cid, phone, state) {}
 
+    // [x] D3-01 calculateSalary trả 0 giả lập vì bộ này chỉ kiểm tra hồ sơ.
     double calculateSalary(const SalaryInput&) const override { return 0; }
+    // [x] D3-01 getTypeName trả tên lớp mẫu để kiểm tra lời gọi đa hình.
     Text getTypeName() const override { return "Test"; }
+    // [x] D3-01 getSalaryInfo trả cấu hình rỗng cho lớp mẫu.
     SalaryUpdateInput getSalaryInfo() const override { return {}; }
+    // [x] D3-01 validateSalaryInfo chỉ kiểm tra nhân viên còn làm việc hay không.
     void validateSalaryInfo(const SalaryUpdateInput&) const override { ensureActive(); }
+    // [x] D3-01 updateSalaryInfo mô phỏng bước kiểm tra trước khi sửa lương.
     void updateSalaryInfo(const SalaryUpdateInput& cfg) override { validateSalaryInfo(cfg); }
 };
 
+// [x] D3-01 yesNo đổi giá trị bool thành chữ Có hoặc Không trong báo cáo.
 Text yesNo(bool value) { return value ? "Có" : "Không"; }
 
+// [x] D3-01 profile ghép bốn trường để so sánh hồ sơ trước và sau khi sửa.
 Text profile(const Employee& e) {
     return e.getEmployeeId() + ", " + e.getFullName() + ", " + e.getCitizenId() +
            ", " + e.getPhoneNumber();
 }
 
+// [x] D3-01 observe chạy một thao tác và chuyển ngoại lệ thành kết quả để các ca sau vẫn chạy.
 template<class Action>
 Text observe(Action action) {
     try {
@@ -54,6 +65,7 @@ class Report {
     int total = 0;
     int failed = 0;
 
+    // [x] D3-01 cell căn lề một ô khi in tiếng Việt.
     // Các nhãn dùng chữ UTF-8 dựng sẵn. Bỏ qua byte tiếp nối khi căn cột.
     static void cell(const Text& value, int width) {
         for (unsigned char ch : value)
@@ -61,6 +73,7 @@ class Report {
         std::cout << "| " << value << Text(width > 0 ? width : 0, ' ') << ' ';
     }
 
+    // [x] D3-01 row ghép sáu ô thành một dòng của bảng Markdown.
     static void row(const Text& id, const Text& feature, const Text& input,
                     const Text& expected, const Text& actual, const Text& status) {
         cell(id, 5);
@@ -73,6 +86,7 @@ class Report {
     }
 
 public:
+    // [x] D3-01 Report in tiêu đề và dòng phân cách khi tạo bảng.
     Report() {
         row("ID", "Chức năng kiểm thử", "Đầu vào (Input)", "Kết quả mong đợi",
             "Kết quả thực tế", "Trạng thái");
@@ -80,6 +94,7 @@ public:
             "------------------", "------------------", "----------");
     }
 
+    // [x] D3-01 check so sánh kết quả với kỳ vọng, đếm lỗi và in PASS hoặc FAIL cho từng ca.
     template<class Action>
     void check(const Text& id, const Text& feature, const Text& input,
                const Text& expected, Action action) {
@@ -89,6 +104,7 @@ public:
         row(id, feature, input, expected, actual, actual == expected ? "PASS" : "FAIL");
     }
 
+    // [x] D3-01 finish in tổng kết và trả mã 1 nếu có ít nhất một ca lỗi.
     int finish() const {
         std::cout << "\nD3-01: " << (failed ? "FAIL" : "PASS") << " | "
                   << total - failed << "/" << total << " đạt | " << failed << " lỗi\n";
@@ -96,6 +112,7 @@ public:
     }
 };
 
+// [x] D3-01 testContract kiểm tra tính trừu tượng, đa hình và khả năng sao chép của Employee.
 void testContract(Report& r) {
     r.check("OP01", "Lớp trừu tượng", "Employee", "Có",
             [] { return yesNo(std::is_abstract_v<Employee>); });
@@ -122,6 +139,7 @@ void testContract(Report& r) {
     });
 }
 
+// [x] D3-01 testConstruction thử tạo nhân viên với mã và trạng thái hợp lệ hoặc sai.
 void testConstruction(Report& r) {
     for (const Text id : {"NV000", "NV999"})
         r.check(id == "NV000" ? "MA01" : "MA02", "Đọc mã ở biên", id, id,
@@ -143,6 +161,7 @@ void testConstruction(Report& r) {
     });
 }
 
+// [x] D3-01 testPersonalInfo thử dữ liệu khi tạo và sửa, kể cả việc giữ hồ sơ cũ khi sửa sai.
 void testPersonalInfo(Report& r) {
     r.check("HL01", "Tên nhiều dấu cách", "\"  Az   Za  \"", "Active",
             [] { return TestEmployee("NV001", "  Az   Za  ").isActive() ? "Active" : "Khác"; });
@@ -208,6 +227,7 @@ void testPersonalInfo(Report& r) {
     });
 }
 
+// [x] D3-01 testResignation kiểm tra chuyển trạng thái, chặn sửa và nạp lại hồ sơ đã nghỉ.
 void testResignation(Report& r) {
     r.check("NV01", "Nghỉ việc", "Active", "Resigned", [] {
         TestEmployee e;
@@ -253,6 +273,7 @@ void testResignation(Report& r) {
 }
 } // namespace
 
+// [x] D3-01 main chạy bốn nhóm kiểm thử và trả kết quả tổng hợp cho PowerShell.
 int main() {
 #ifdef _WIN32
     const auto oldCodePage = GetConsoleOutputCP();

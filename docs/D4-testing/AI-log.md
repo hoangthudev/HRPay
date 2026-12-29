@@ -58,3 +58,16 @@ git status --short
 ```
 
 - Ứng dụng in tiêu đề. Kiểm thử đạt 76/76. Bản sao tạm biên dịch với -DNDEBUG và cố ý đặt sai kỳ vọng OP09 báo 75/76, vẫn chạy NV07 và trả mã 1. Đã dọn bản sao. Chưa kiểm thử menu, SQLite, chuẩn hóa dữ liệu, trùng mã hoặc công thức lương thực tế.
+
+## 2026-12-29 — Chú thích Todo Tree cho D3-01
+
+- Thêm 59 thẻ [x] D3-01 giải thích Employee, ValidationException, kiểu dữ liệu và kiểm thử. Lưu run.ps1 dưới dạng UTF-8 có BOM để Windows PowerShell đọc tiếng Việt. Giữ nguyên logic.
+- Sandbox chặn ghi hai tệp thực thi. Chạy lại ngoài sandbox thành công, HRPay in tiêu đề và 76/76 ca đạt. Đã kiểm tra mẫu thẻ mặc định của Todo Tree, chưa xem trực tiếp cây trong VS Code.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1 | Select-Object -Last 2
+git diff --check
+git status --short
+```

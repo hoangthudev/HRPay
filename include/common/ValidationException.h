@@ -8,6 +8,7 @@
 
 namespace hr {
 
+// [x] D3-01 ValidationException kế thừa runtime_error để nơi bắt lỗi đọc thông báo qua what().
 class ValidationException : public std::runtime_error {
 private:
     Text errorCode;

@@ -22,3 +22,39 @@ git status --short
 ```
 
 - Git chỉ cảnh báo chuyển LF sang CRLF. Tên dùng chữ Latin cơ bản và chữ tiếng Việt dựng sẵn. Chưa kiểm thử tích hợp với InputNormalizer, EmployeeManager, SQLite và tính lương kỳ cũ bằng lớp con thật.
+
+## 2026-12-29 — D3-01, giới hạn họ tên theo yêu cầu mới
+
+- Thay quy tắc giữ dấu của D2-01 và D2-03 trong Employee. Chỉ nhận A-Z, a-z và dấu cách, tối thiểu hai từ. Bỏ bảng chữ có dấu và chuyển thông báo lỗi sang tiếng Việt không dấu.
+- Kiểm thử mới thất bại trên mã cũ do tên có dấu được chấp nhận. Sau sửa, build và khởi động HRPay thành công, D3-01 PASS. Đã kiểm tra tên tiếng Anh, tiếng Việt không dấu, khoảng trắng, tên có dấu, tab, gạch nối, mã lỗi và việc giữ nguyên hồ sơ khi cập nhật lỗi.
+- Review cho thấy hàm tạo và cập nhật dùng chung quy tắc. Hồ sơ cũ có tên có dấu cũng sẽ bị từ chối với HT3 khi nạp. Chưa kiểm thử nhập qua menu hay nạp từ SQLite vì ứng dụng mới in tiêu đề. Git chỉ cảnh báo LF/CRLF.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/employee/EmployeeTest.cpp src/employee/Employee.cpp src/common/ValidationException.cpp -o build/employee_test.exe
+if ($LASTEXITCODE -eq 0) { .\build\employee_test.exe }
+git diff --check
+git status --short
+```
+
+## 2026-12-29 — Dọn thư mục và đồng bộ tài liệu D3-01
+
+- Bỏ 5 tệp giữ chỗ trong src/common, src/employee, src/storage, src/ui và tests/employee vì các thư mục đã có mã. Dọn 11 ảnh xem trước Word, 9 tệp đối tượng .cpp.o và thư viện hrpay.a trong build. Nhánh payroll tạo lại các tệp đối tượng và thư viện khi biên dịch. Giữ script, XML, bản nháp và CSV.
+- Sao chép D1-05, D1-07, D2-01, D2-02 v2 và D2-03 v2, kiểm tra khớp bản gốc bằng git hash-object. Cập nhật README, hướng dẫn demo D5, bản review D3-01 và kiểm tra bố cục 4 trang trong Word.
+- Dùng git check-ignore để xác nhận Git nhận CSV trong data/samples và bỏ qua data/local, build, báo cáo xuất và tệp khóa Word. Chạy lại các lệnh build, chạy HRPay và kiểm thử EmployeeTest.cpp như mục D3-01 phía trên. HRPay in tiêu đề, D3-01 PASS. git diff --check và git status --short chỉ ghi nhận cảnh báo chuyển dòng LF sang CRLF và các thay đổi đang làm. Chưa chạy kiểm thử D3-09 trên nhánh payroll.
+
+## 2026-12-29 — Báo cáo từng ca D3-01
+
+- EmployeeTest.cpp in bảng sáu cột, so sánh kết quả từng ca, tiếp tục khi sai và trả mã 1 nếu có lỗi. tests/employee/run.ps1 biên dịch lại rồi lưu bảng vào build/employee-results.md. Cập nhật README, demo và tạo D3-01-Bao-cao-kiem-thu.docx. Đã đối chiếu 76 dòng với kết quả chạy và xem 9 trang trong Word.
+- Chạy từ gốc dự án bằng PowerShell.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1
+git diff --check
+git status --short
+```
+
+- Ứng dụng in tiêu đề. Kiểm thử đạt 76/76. Bản sao tạm biên dịch với -DNDEBUG và cố ý đặt sai kỳ vọng OP09 báo 75/76, vẫn chạy NV07 và trả mã 1. Đã dọn bản sao. Chưa kiểm thử menu, SQLite, chuẩn hóa dữ liệu, trùng mã hoặc công thức lương thực tế.

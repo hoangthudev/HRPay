@@ -1,9 +1,10 @@
-#pragma once
+#ifndef HRPAY_COMMON_VALIDATION_EXCEPTION_H
+#define HRPAY_COMMON_VALIDATION_EXCEPTION_H
 
 // D3-01 • Leader
 // Báo lỗi nghiệp vụ. Mã lỗi để kiểm thử, thông báo để hiển thị cho người dùng.
 
-#include "Types.h"
+#include "common/Types.h"
 
 namespace hr {
 
@@ -17,3 +18,5 @@ public:
 };
 
 } // namespace hr
+
+#endif

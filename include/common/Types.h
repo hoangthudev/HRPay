@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HRPAY_COMMON_TYPES_H
+#define HRPAY_COMMON_TYPES_H
 
 // D3-01 • Leader
 // Các kiểu dữ liệu dùng chung. Money tính bằng đồng, CCCD và số điện thoại giữ dạng chuỗi.
@@ -23,3 +24,5 @@ using Image = std::map<Text, Rows>;
 enum class EmploymentStatus { Active, Resigned };
 
 } // namespace hr
+
+#endif

@@ -1,14 +1,15 @@
-#pragma once
+#ifndef HRPAY_EMPLOYEE_EMPLOYEE_H
+#define HRPAY_EMPLOYEE_EMPLOYEE_H
 
 // D3-01 • Leader
 // Lớp cha trừu tượng. Dữ liệu cá nhân được kiểm tra trước khi cập nhật.
 
-#include "../payroll/SalaryInput.h"
-#include "../payroll/SalaryUpdateInput.h"
-#include "../common/ValidationException.h"
+#include "payroll/SalaryInput.h"
+#include "payroll/SalaryUpdateInput.h"
+#include "common/ValidationException.h"
 
 namespace hr {
-// Hello mấy cưng
+
 class Employee {
 private:
     Text employeeId, fullName, citizenId, phoneNumber;
@@ -51,3 +52,5 @@ public:
 };
 
 } // namespace hr
+
+#endif

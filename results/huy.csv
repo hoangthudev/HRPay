@@ -90,3 +90,31 @@
 2026-12-30,D3-11,ui/test_menu,2.2 người đã nghỉ chỉ xem,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
 2026-12-30,D3-11,ui/test_menu,2.3 kỳ sai thì hỏi lại,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
 2026-12-30,D3-11,ui/test_menu,2.3 có cả người 0 giờ và người đã nghỉ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Tên loại qua Employee",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P01 80 giờ ra 2.800.000",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P02 7,5 giờ ra 262.500",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P03 224 giờ ra 7.840.000, hơn 216 giờ đúng 280.000",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P06 1 giờ không cần doanh số",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Doanh số không làm thay đổi tiền công",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P07 giữ nguyên 17.500,5 trước khi làm tròn ở PayrollManager",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Từ chối gọi tính lương với 0 giờ",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"SalaryInput chặn giờ âm",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"SalaryInput chặn NaN",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Không trả về tiền công vô hạn",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Chỉ bật cờ đơn giá",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Bản sao không sửa được đơn giá",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Tạo thiếu đơn giá",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Tạo với đơn giá âm",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P04 đơn giá 0 bị từ chối, giữ 35.000",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Sửa thiếu đơn giá",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P05 thừa phụ cấp, giữ 35.000",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Tạo thừa lương cơ bản",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Sửa thừa hoa hồng",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Kiểm tra hợp lệ chưa đổi đơn giá",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Áp dụng đơn giá mới",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P08 đã nghỉ thì khóa sửa",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P08 vẫn tính 8 giờ kỳ cũ theo đơn giá đã lưu",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Kiểm tra trạng thái trước khi xét cấu hình",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"Khôi phục hồ sơ đã nghỉ vẫn kiểm tra đơn giá",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,integration/test_employee_pay,"Part-time: 8 giờ theo đơn giá 35.000",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-30,D3-04,integration/test_employee_pay,"Sales: 8/216 lương cơ bản và 5% doanh số",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review

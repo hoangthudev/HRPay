@@ -16,7 +16,7 @@ HRPaySystem::HRPaySystem(const Text& path) : store(path) {
     cfg.hourlyRate = 35000;
     cfg.hasHourlyRate = true;
     people.add("NV001", "An An", "000000000001", "0900000001", "Part-time", cfg);
-    people.add("NV002", "Bình An", "000000000002", "0900000002", "Part-time", cfg);
+    people.add("NV002", "Binh An", "000000000002", "0900000002", "Part-time", cfg);
     people.add("NV003", "Chi An", "000000000003", "0900000003", "Part-time", cfg);
     time.add(people, "NV003", WorkDate(1, 12, 2026), 8);
     people.removeOrResign("NV003", true);

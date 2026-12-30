@@ -29,6 +29,19 @@ Xem [báo cáo Word D3-01](docs/D4-testing/D3-01-Bao-cao-kiem-thu.docx) để tr
 
 **Quy tắc họ tên hiện hành** khác với yêu cầu giữ dấu trong bản thiết kế D2 gốc. Tên phải có ít nhất hai từ, chỉ gồm chữ A–Z, a–z và dấu cách. Ví dụ, `Do My An` và `John Smith` hợp lệ. `Đỗ Mỹ An` báo `HT3` cả khi tạo mới và khi nạp lại hồ sơ.
 
+## Kiểm thử D3-04
+
+Chạy từ thư mục gốc với g++ hỗ trợ C++17 trên Windows.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d304.ps1
+```
+
+Script biên dịch và chạy hai bộ kiểm thử với mã thật trong `src/`. Không cần SQLite hoặc bản ghép toàn ứng dụng.
+
+- [test_parttime.cpp](tests/employee/test_parttime.cpp) kiểm tra đơn giá, giờ lẻ, giờ vượt chuẩn, cập nhật thất bại và hồ sơ đã nghỉ. Lương Part-time bằng đơn giá nhân tổng giờ thực tế. Kết quả giữ phần lẻ để `PayrollManager` làm tròn một lần.
+- [test_employee_pay.cpp](tests/integration/test_employee_pay.cpp) lấy giờ và kỳ từ `AttendanceRecord`, tạo `SalaryInput` và gọi `calculateSalary()` qua `Employee` cho Part-time và Sales. Mỗi lớp con chọn công thức bằng cách ghi đè hàm ảo.
+
 ## Tổ chức mã nguồn
 
 `src/main.cpp` tạo `hr::HRPaySystem`, truyền vào `hr::ConsoleMenu` và gọi `menu.run()`. Hiện chương trình chỉ in tên ứng dụng, chưa mở kết nối SQLite.

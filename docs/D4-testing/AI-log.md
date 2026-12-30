@@ -53,6 +53,7 @@
 - Chạy lại trên mã cục bộ sau khi sửa từ b8ad086. `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33. MSYS2 `bash tests/run-huy.sh` đạt 98/98, gồm 33 ca trên. Có dùng tests/doubles.
 - Đã đối chiếu CC01–CC09, YC1–YC3 và xem 5 trang của hai tệp v2 trong Microsoft Word. Giữ nguyên báo cáo cũ. `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` vẫn lỗi liên kết, chưa chạy hrpay.exe hay mô phỏng lỗi đồng hồ.
 
+
 ## 2026-12-30 — Cài đặt và kiểm thử D3-05, D3-06 (MR1) của Minh Luân
 
 - Tạo nhánh `feature/D3-05-06-minhluan` từ `origin/main`, cài đặt 3 tệp nguồn theo đúng hợp đồng trong `include/`: `src/common/InputNormalizer.cpp`, `src/employee/FullTimeEmployee.cpp`, `src/employee/EmployeeManager.cpp`. Không chỉnh sửa bất kỳ tệp header hay tệp của thành viên khác.
@@ -79,3 +80,33 @@ if ($LASTEXITCODE -eq 0) { .\build\edges56.exe }
 - Kiểm tra duy nhất theo CCCD và số điện thoại dùng chung cho thêm, sửa và nạp, kể cả thứ tự ngược. So mã chính xác, hạn chế khớp loại, bảo toàn độ chính xác hoa hồng, kiểm tra định dạng thập phân và đơn vị. Thêm EmployeeMenu 1.1–1.3 gọi HRPaySystem. Giữ quy tắc tên không dấu của D3-01, cho tìm tên có dấu. Không đổi công thức lương.
 - Windows C++17, `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1` đạt 3 nhóm gốc và 20/20 kiểm tra bổ sung bằng lớp thật. 14/14 ca menu nhân viên và 13/13 ca điều hướng, chấm công đạt với HRPaySystem giả. Thêm `-Menu` đã thử tạo nhân viên Full-time, xem danh sách, quay lại và thoát. MSYS2 `bash tests/run-huy.sh` đạt 112/112, có trùng các ca UI. Đã ghi kết quả bổ sung vào results/minhluan.csv.
 - `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` chưa liên kết được. Hàm ConsoleMenu::employees đã có, menu mới gọi thêm 5 hàm chưa có ở D3-10. Còn 14 hàm HRPaySystem và ConsoleMenu::payroll của D3-09. Không chạy hrpay.exe. Cần kiểm thử SQLite, lịch sử doanh số và bảng lương với bản ghép. Chưa tích hợp các commit D3-04 từ main.
+=======
+## 2026-12-30 — Kiểm tra main 005a3a7 sau khi ghép PR 46–48
+
+- Windows C++17. `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` không liên kết được, thiếu 17 hàm thuộc EmployeeManager, ConsoleMenu, HRPaySystem và InputNormalizer. Xem build/merge-check.log. Không chạy hrpay.exe.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1` đạt 76/76 và `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33 với mã thật.
+- D3-03 đạt 33/33 ca tính lương với mã thật và 16/16 ca nhập doanh số với SalesInputDoubles. Chạy hai lệnh sau và chỉ chạy từng tệp exe sau khi biên dịch thành công.
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/employee/Employee.cpp src/attendance/CalendarUtils.cpp src/attendance/PayPeriod.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp tests/employee/SalesEmployeeTest.cpp -o build/merged-sales0.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/employee/Employee.cpp src/attendance/CalendarUtils.cpp src/attendance/PayPeriod.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp tests/ui/SalesInputTest.cpp src/ui/SalesInput.cpp tests/doubles/SalesInputDoubles.cpp src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp -o build/merged-sales1.exe
+```
+
+- MSYS2 `bash tests/run-huy.sh` đạt 70 ca rồi tổng kết lỗi. test_parttime và test_menu dừng vì tên mẫu có dấu bị Employee từ chối (HT3, README dòng 30). Thử trên hai bản sao trong build thay Bình An bằng Binh An. Dùng `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -Itests/employee $test build/merge-HRPaySystem.cpp @objs -o build/merge-probe.exe` với các .o của build/huy trừ HRPaySystem.o và $test lần lượt là build/merge-test_parttime.cpp, tests/ui/test_menu.cpp, src/main.cpp. Hai bộ đạt 15/15 và 13/13. Menu dùng lớp giả mở và thoát với 0. Chưa chạy ứng dụng thật hoặc SQLite. Giữ nguyên src và tests.
+
+## 2026-12-30 — D3-04 PartTimeEmployee trên nền 005a3a7
+
+- Đối chiếu D1-07, D2-02, D2-03 v2 mục 7–10 và phân công D3 của Huy. Hoàn thiện lớp có sẵn, kiểm tra đơn giá trước khi khởi tạo, giữ nguyên cấu hình nếu sửa sai, báo E_PAY_RANGE khi kết quả nhân không hữu hạn. Giữ cách tính theo giờ thực và trả double chưa làm tròn. Sửa tên giả Binh An theo README trong test và HRPaySystem giả.
+- Windows, C++17, `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d304.ps1` đạt 26/26 ca đơn vị và 2/2 ca tích hợp với mã thật. Ghi vào results/huy.csv, chờ Thiên review. YC1 kiểm tra và bảo vệ cấu hình, YC2 ghép AttendanceRecord với WorkDate và SalaryInput, YC3 tính qua Employee cho Part-time và Sales.
+- MSYS2 `bash tests/run-huy.sh` đạt 109/109, bao gồm 26 ca đơn vị D3-04. Bộ này dùng bản thay thế EmployeeManager, InputNormalizer và HRPaySystem.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` vẫn lỗi liên kết 17 hàm thuộc EmployeeManager, InputNormalizer, HRPaySystem và ConsoleMenu như trước. Không chạy hrpay.exe. Chưa kiểm tra Full-time, làm tròn và giới hạn lưu Money ở PayrollManager, SQLite hoặc bản ghép thật.
+
+## 2026-12-30 — Báo cáo Word D3-02 v3
+
+- Đối chiếu D1-07, D2-02 và phân công D3 với mã D3-02 tại 005a3a7. Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33 ca với ValidationException thật, gồm đối chiếu 4.800 tháng.
+- Đã kiểm tra 5 trang của hai báo cáo v3 trong Word và cấu trúc bảng sáu cột. Giữ bản v2. Chưa mô phỏng lỗi đồng hồ, chưa chạy lại bản ghép HRPay trong lần xuất báo cáo này.
+
+## 2026-12-30 — Xuất báo cáo D3-04
+
+- Tạo hai file Word review và kiểm thử D3-04 dựa trên lần chạy tests/run-d304.ps1 đã ghi trên (26 ca đơn vị, 2 ca tích hợp). Đã kiểm tra 5 trang trong Word. Chưa kiểm tra làm tròn tại PayrollManager hay bản ghép đầy đủ.
+

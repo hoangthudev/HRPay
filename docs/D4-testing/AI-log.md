@@ -52,3 +52,10 @@
 
 - Chạy lại trên mã cục bộ sau khi sửa từ b8ad086. `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33. MSYS2 `bash tests/run-huy.sh` đạt 98/98, gồm 33 ca trên. Có dùng tests/doubles.
 - Đã đối chiếu CC01–CC09, YC1–YC3 và xem 5 trang của hai tệp v2 trong Microsoft Word. Giữ nguyên báo cáo cũ. `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` vẫn lỗi liên kết, chưa chạy hrpay.exe hay mô phỏng lỗi đồng hồ.
+
+## 2026-12-30 — Cài đặt và kiểm thử D3-05, D3-06 (MR1) của Minh Luân
+
+- Tạo nhánh `feature/D3-05-06-minhluan` từ `origin/main`, cài đặt 3 tệp nguồn theo đúng hợp đồng trong `include/`: `src/common/InputNormalizer.cpp`, `src/employee/FullTimeEmployee.cpp`, `src/employee/EmployeeManager.cpp`. Không chỉnh sửa bất kỳ tệp header hay tệp của thành viên khác.
+- Viết bộ kiểm thử `tests/employee/test_d3_05_06.cpp` chạy trực tiếp với mã nguồn thật trên `main` (`ValidationException`, `CalendarUtils`, `WorkDate`, `PayPeriod`, `SalaryInput`, `Employee`, `PartTimeEmployee`, `SalesEmployee`), không dùng mock.
+- Lệnh đã chạy (Windows, g++ 16.2.0 C++17): `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src\common\ValidationException.cpp src\common\InputNormalizer.cpp src\attendance\CalendarUtils.cpp src\attendance\WorkDate.cpp src\attendance\PayPeriod.cpp src\payroll\SalaryInput.cpp src\employee\Employee.cpp src\employee\FullTimeEmployee.cpp src\employee\PartTimeEmployee.cpp src\employee\SalesEmployee.cpp src\employee\EmployeeManager.cpp tests\employee\test_d3_05_06.cpp -o build\test_d3_05_06.exe; if ($LASTEXITCODE -eq 0) { .\build\test_d3_05_06.exe }`. Kết quả: 0 lỗi, 0 cảnh báo, PASS 100% (`InputNormalizer`, `FullTimeEmployee F01-F08/E08`, `EmployeeManager CRUD + MR1 + restore safety`). Kết quả chi tiết ghi trong `results/minhluan.csv`.
+- Phần chưa kiểm tra: `build.ps1` toàn hệ thống, `HRPaySystem` (`D3-10`) và `SQLiteDataStore` thật (`D3-08`) sẽ ghép ở nhánh `D3-10` sau khi nhóm hoàn tất các mô-đun còn lại.

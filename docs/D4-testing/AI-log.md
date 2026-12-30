@@ -81,3 +81,15 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException
 ## 2026-12-30 — Xuất báo cáo D3-04
 
 - Tạo hai file Word review và kiểm thử D3-04 dựa trên lần chạy tests/run-d304.ps1 đã ghi trên (26 ca đơn vị, 2 ca tích hợp). Đã kiểm tra 5 trang trong Word. Chưa kiểm tra làm tròn tại PayrollManager hay bản ghép đầy đủ.
+
+## 2026-12-30 — Kiểm tra main b6b3c87 sau khi ghép D3-01 đến D3-04
+
+- Windows C++17. `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` lỗi liên kết. So sánh build/main49-build.log với build/merge-check.log của 005a3a7 cho cùng 17 tên hàm thiếu. HRPaySystem thiếu 9, InputNormalizer thiếu 5, ConsoleMenu thiếu 2 và EmployeeManager thiếu 1. Chưa chạy hrpay.exe, SQLite hoặc bảng lương thật.
+- Dùng `powershell -NoProfile -ExecutionPolicy Bypass -File` lần lượt với tests/employee/run.ps1 (76/76), tests/run-d302.ps1 (33/33), tests/run-d304.ps1 (28/28, gồm 2 ca tích hợp). D3-03 đạt 33/33 với SalesEmployee và 16/16 với SalesInputDoubles. Tổng bốn phần 186/186. Biên dịch D3-03 rồi chạy từng tệp mới khi thành công.
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/employee/Employee.cpp src/attendance/CalendarUtils.cpp src/attendance/PayPeriod.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp tests/employee/SalesEmployeeTest.cpp -o build/main49-sales0.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/employee/Employee.cpp src/attendance/CalendarUtils.cpp src/attendance/PayPeriod.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp tests/ui/SalesInputTest.cpp src/ui/SalesInput.cpp tests/doubles/SalesInputDoubles.cpp src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp -o build/main49-sales1.exe
+```
+
+- MSYS2 `bash tests/run-huy.sh` đạt 109/109, có trùng ca D3-02 và D3-04 nên không cộng dồn. Không còn lỗi HT3 ở test_parttime và test_menu. Dùng `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp @objs -o build/main49-menu.exe` với các .o vừa tạo ở build/huy. Menu dùng HRPaySystem, EmployeeManager và InputNormalizer giả ghi 7,5 giờ cho NV001, tổng hợp đúng 7,5 giờ tháng 12/2026 và thoát bình thường.

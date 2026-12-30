@@ -19,7 +19,7 @@ fi
 # Code của Huy.
 for f in attendance/CalendarUtils attendance/PayPeriod attendance/WorkDate attendance/AttendanceRecord \
          attendance/AttendanceManager employee/PartTimeEmployee \
-         ui/ConsoleMenu ui/AttendanceMenu; do
+         ui/ConsoleMenu ui/EmployeeMenu ui/AttendanceMenu; do
     compile "src/$f.cpp" "$(basename "$f")"
 done
 compile src/storage/SQLiteDataStore.cpp SQLiteDataStore
@@ -50,7 +50,7 @@ fi
 status=0
 for test in attendance/test_payperiod attendance/test_workdate attendance/test_calendar \
             employee/test_parttime \
-            attendance/test_attendance ui/test_menu; do
+            attendance/test_attendance ui/test_menu ui/test_employee_menu; do
     echo; echo "===== $test ====="
     g++ $FLAGS "tests/$test.cpp" "$OUT"/*.o -o "$OUT/$(basename "$test")" &&
         "$OUT/$(basename "$test")" || status=1

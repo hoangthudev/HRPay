@@ -1,15 +1,19 @@
-#pragma once
+#ifndef HRPAY_EMPLOYEE_EMPLOYEE_MANAGER_H
+#define HRPAY_EMPLOYEE_EMPLOYEE_MANAGER_H
 
 // D3-06 • Minh Luân
 // Sở hữu danh sách nhân viên. Kiểm tra trùng mã, CCCD và điện thoại trong danh sách.
 
-#include "Employee.h"
+#include "employee/Employee.h"
 
 namespace hr {
 
 class EmployeeManager {
 private:
     std::vector<std::unique_ptr<Employee>> staff;
+
+    void checkUnique(const Text& id, const Text& cid, const Text& phone,
+                     bool active, const Employee* editing = nullptr) const;
 
 public:
     void add(
@@ -43,3 +47,5 @@ public:
 };
 
 } // namespace hr
+
+#endif

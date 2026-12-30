@@ -22,6 +22,23 @@ HRPaySystem::HRPaySystem(const Text& path) : store(path) {
     people.removeOrResign("NV003", true);
 }
 
+void HRPaySystem::add(const Text& id, const Text& name, const Text& cid,
+                      const Text& phone, const Text& type, const SalaryUpdateInput& cfg) {
+    people.add(id, name, cid, phone, type, cfg);
+}
+Ids HRPaySystem::search(const Text& field, const Text& value) const {
+    return people.search(field, value);
+}
+void HRPaySystem::edit(const Text& id, const Text& name, const Text& cid,
+                       const Text& phone, const SalaryUpdateInput* cfg) {
+    people.edit(id, name, cid, phone, cfg);
+}
+// Bộ thử trong bộ nhớ chỉ có lịch sử công, chưa có kho doanh số/bảng lương.
+bool HRPaySystem::hasHistory(const Text& id) const { return time.hasHistory(id); }
+void HRPaySystem::removeOrResign(const Text& id) {
+    people.removeOrResign(id, hasHistory(id));
+}
+
 Ids HRPaySystem::list() const { return people.list(); }
 const Employee& HRPaySystem::get(const Text& id) const { return people.get(id); }
 void HRPaySystem::log(const Text& id, const WorkDate& d, double h) { time.add(people, id, d, h); }
@@ -30,7 +47,6 @@ void HRPaySystem::erase(const Text& id, const WorkDate& d) { time.erase(people, 
 Logs HRPaySystem::history(const Text& id, const PayPeriod& p) const { return time.history(id, p); }
 double HRPaySystem::hours(const Text& id, const PayPeriod& p) const { return time.total(id, p); }
 
-void ConsoleMenu::employees() { std::cout << "(Màn hình Nhân viên của Minh Luân)\n"; }
 void ConsoleMenu::payroll() { std::cout << "(Màn hình Lương của Leader)\n"; }
 
 } // namespace hr

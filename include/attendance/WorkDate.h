@@ -1,9 +1,10 @@
-#pragma once
+#ifndef HRPAY_ATTENDANCE_WORKDATE_H
+#define HRPAY_ATTENDANCE_WORKDATE_H
 
 // D3-02 • Huy
 // Ngày chấm công hợp lệ, không ở tương lai. iso() trả về YYYY-MM-DD.
 
-#include "PayPeriod.h"
+#include "attendance/PayPeriod.h"
 
 namespace hr {
 
@@ -12,9 +13,11 @@ private:
     int day, month, year;
 
 public:
-    WorkDate(int d, int m, int y);
+    WorkDate(int day, int month, int year);
     Text iso() const;
     PayPeriod period() const;
 };
 
 } // namespace hr
+
+#endif

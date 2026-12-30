@@ -17,7 +17,7 @@ if grep -q "HRPaySystem::log" src/HRPaySystem.cpp; then
 fi
 
 # Code của Huy.
-for f in attendance/PayPeriod attendance/WorkDate attendance/AttendanceRecord \
+for f in attendance/CalendarUtils attendance/PayPeriod attendance/WorkDate attendance/AttendanceRecord \
          attendance/AttendanceManager employee/PartTimeEmployee \
          ui/ConsoleMenu ui/AttendanceMenu; do
     compile "src/$f.cpp" "$(basename "$f")"
@@ -48,7 +48,8 @@ if [ "$1" = "menu" ]; then
 fi
 
 status=0
-for test in attendance/test_payperiod attendance/test_workdate employee/test_parttime \
+for test in attendance/test_payperiod attendance/test_workdate attendance/test_calendar \
+            employee/test_parttime \
             attendance/test_attendance ui/test_menu; do
     echo; echo "===== $test ====="
     g++ $FLAGS "tests/$test.cpp" "$OUT"/*.o -o "$OUT/$(basename "$test")" &&

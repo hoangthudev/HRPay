@@ -4,16 +4,24 @@
 #include "attendance/WorkDate.h"
 
 #include <ctime>
+#include <stdexcept>
 
 using hr::WorkDate;
 
 // Cách hôm nay vài ngày, tính theo đồng hồ của máy.
 static hr::Text codeOfDaysFromToday(int days) {
     std::time_t now = std::time(nullptr);
-    std::tm t = *std::localtime(&now);
+    const auto* local = now == std::time_t(-1) ? nullptr : std::localtime(&now);
+    if (!local) {
+        throw std::runtime_error("Không xác định được ngày kiểm thử.");
+    }
+    std::tm t = *local;
     t.tm_mday += days;
     t.tm_hour = 12;
-    std::mktime(&t); // Tự chuyển sang tháng, năm mới nếu cần.
+    t.tm_isdst = -1;
+    if (std::mktime(&t) == std::time_t(-1)) {
+        throw std::runtime_error("Không chuyển được ngày kiểm thử.");
+    }
     return codeOf([&] { WorkDate(t.tm_mday, t.tm_mon + 1, t.tm_year + 1900); });
 }
 

@@ -34,3 +34,21 @@
 - Codex bổ sung kịch bản A03/A05 đúng 8 giờ, kiểm tra NG5, ba thao tác bị khóa MA5 và lịch sử sau nghỉ việc.
 - macOS arm64, bash tests/run-huy.sh đạt 91/91 với các lớp giả trong tests/doubles. Xem results/huy.csv và results/huy-test.log.
 - Máy thiếu PowerShell. Chạy g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude $(find src -name '*.cpp') -o build/hrpay-retest bị lỗi liên kết do thiếu các hàm của ConsoleMenu, HRPaySystem và các lớp phụ thuộc. Chưa chạy bản ghép, hồ sơ thật, SQLite thật hay Windows.
+
+## 2026-12-30 — Review D3-02 của Huy trên Windows
+
+- Đối chiếu D1-07, D2 C12–C13 và phân công D3 trong thư mục Tài liệu cạnh repo với b8ad086. Thêm tests/run-d302.ps1, tests/attendance/test_calendar.cpp và hai báo cáo Word D3-02. Giữ nguyên src và include.
+- Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` bằng g++ 16.2 C++17. Đạt 11/11 WorkDate, 15/15 PayPeriod, 7/7 bổ sung, gồm đối chiếu 4.800 tháng. Dùng tests/doubles/ValidationException.cpp.
+- Đối chiếu YC2 và YC3 từ build/d302 bằng `g++ -std=c++17 -Wall -Wextra -Wpedantic -I../../include -c @files` với các .cpp trong src/attendance, src/employee, src/ui, src/storage và tests/doubles. Với $t lần lượt là attendance/test_attendance, employee/test_parttime, ui/test_menu, chạy `g++ -std=c++17 -I../../include "../../tests/$t.cpp" *.o -o check.exe` rồi `.\check.exe` sau khi biên dịch thành công. Cả ba bộ đạt.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` lỗi liên kết do thiếu định nghĩa, gồm EmployeeManager::get và ValidationException. Không chạy hrpay.exe. Chưa kiểm chứng bản ghép, SQLite thật hoặc đa hình đủ ba loại. Chờ Minh Luân review.
+
+## 2026-12-30 — Cải thiện mã D3-02 sau review
+
+- Tách CalendarUtils dùng chung cho lịch, định dạng và đọc ngày hệ thống có kiểm tra lỗi. So sánh ngày và kỳ theo thứ tự năm, tháng, ngày. Giữ nguyên mã lỗi và quy tắc tính giờ. Chuẩn hóa header, đặt tên hằng số và tham số, tính số ngày một lần trước vòng lặp. Dùng tests/check.h trong test_payperiod và cập nhật hai script.
+- Windows C++17, `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33, gồm 4.800 tháng. MSYS2 `bash tests/run-huy.sh` đạt 98/98 với các lớp trong tests/doubles, đã bao gồm 33 ca trên.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` vẫn lỗi liên kết do thiếu định nghĩa EmployeeManager::get, ValidationException và các hàm khác. Không chạy hrpay.exe. Chưa mô phỏng lỗi đồng hồ hệ thống hoặc kiểm thử bản ghép thật. Hai báo cáo Word trước đó ghi kết quả trước khi sửa mã.
+
+## 2026-12-30 — Xuất lại hai báo cáo Word D3-02 v2
+
+- Chạy lại trên mã cục bộ sau khi sửa từ b8ad086. `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33. MSYS2 `bash tests/run-huy.sh` đạt 98/98, gồm 33 ca trên. Có dùng tests/doubles.
+- Đã đối chiếu CC01–CC09, YC1–YC3 và xem 5 trang của hai tệp v2 trong Microsoft Word. Giữ nguyên báo cáo cũ. `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` vẫn lỗi liên kết, chưa chạy hrpay.exe hay mô phỏng lỗi đồng hồ.

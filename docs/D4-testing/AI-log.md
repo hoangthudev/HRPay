@@ -71,3 +71,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1 | S
 git diff --check
 git status --short
 ```
+
+## 2026-12-30 — Kiểm thử D3-03
+
+Đối chiếu HRPay_D3_Phan_cong_va_kiem_thu.docx. SalesEmployeeTest đạt 33/33, SalesInputTest đạt 16/16. S01 khớp 9.981.481 đ, S02–03 phân biệt thiếu doanh số và số 0, S05 giữ 5% khi nhập 101%. Dùng đối tượng mô phỏng, chưa kiểm tra tích hợp ứng dụng. Không sửa mã nguồn.
+
+```powershell
+New-Item -ItemType Directory -Force build | Out-Null
+g++ -std=c++17 -Iinclude tests/employee/SalesEmployeeTest.cpp tests/doubles/CoreDoubles.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp -o build/SalesEmployeeTest.exe
+if ($LASTEXITCODE -eq 0) { .\build\SalesEmployeeTest.exe }
+g++ -std=c++17 -Iinclude tests/ui/SalesInputTest.cpp tests/doubles/SalesInputDoubles.cpp tests/doubles/CoreDoubles.cpp src/ui/SalesInput.cpp src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp -o build/SalesInputTest.exe
+if ($LASTEXITCODE -eq 0) { .\build\SalesInputTest.exe }
+```
+
+## 2026-12-30 — Review và báo cáo D3-03
+
+Đọc phân công D3-03, đối chiếu D1-07, D2 và yêu cầu OOP. Đã kiểm tra bố cục 3 trang review và 5 trang kiểm thử, 49 ID riêng trong 5 bảng. Word báo lỗi khi thoát sau khi lưu, cả hai tệp đọc lại được. Cần chốt cách tính khi thiếu giờ giữa D2-01 và D3. Chưa chạy tích hợp với lịch thật, SQLite hay bảng lương tháng.
+
+Kiểm tra bổ sung đạt 33/33 với Employee và ValidationException thật. Tệp tạm build/Period03.cpp chỉ giữ phần lịch và hàm phụ từ CoreDoubles.cpp. Không cộng trùng kết quả.
+
+```powershell
+$core = Get-Content tests/doubles/CoreDoubles.cpp -Raw -Encoding UTF8
+($core.Substring(0,$core.IndexOf("Employee::Employee")) -replace '(?s)ValidationException::ValidationException.*?PayPeriod::PayPeriod','PayPeriod::PayPeriod')+"}" | Set-Content build/Period03.cpp -Encoding UTF8
+g++ -std=c++17 -Iinclude tests/employee/SalesEmployeeTest.cpp build/Period03.cpp src/employee/Employee.cpp src/common/ValidationException.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp -o build/SalesPartial03.exe
+if ($LASTEXITCODE -eq 0) { .\build\SalesPartial03.exe }
+```

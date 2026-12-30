@@ -10,9 +10,13 @@
 *.sqlite
 *.sqlite3
 
-# Runtime data
+# Keep local data private and allow shared samples
 /data/*
-!/data/.gitkeep
+!/data/samples/
+/data/local/
+
+# Microsoft Office lock files
+~$*
 
 # Export files
 /exports/*

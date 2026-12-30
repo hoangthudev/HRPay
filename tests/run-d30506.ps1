@@ -1,10 +1,10 @@
-param([switch]$Menu)
+param([switch]$Menu, [switch]$Attendance)
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath (Join-Path $PSScriptRoot '..')
 $previousEncoding = [Console]::OutputEncoding
 try {
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-    $out = 'build/d30506'
+    $out = if ($Attendance) { 'build/d307' } else { 'build/d30506' }
     New-Item -ItemType Directory -Force $out | Out-Null
     $flags = @('-std=c++17', '-Wall', '-Wextra', '-Wpedantic', '-Iinclude')
     $core = @(
@@ -13,8 +13,8 @@ try {
         'payroll/SalaryInput', 'employee/Employee', 'employee/FullTimeEmployee',
         'employee/PartTimeEmployee', 'employee/SalesEmployee', 'employee/EmployeeManager'
     )
+    $work = @('attendance/AttendanceRecord', 'attendance/AttendanceManager')
     $ui = @(
-        'attendance/AttendanceRecord', 'attendance/AttendanceManager',
         'storage/SQLiteDataStore', 'ui/ConsoleMenu', 'ui/EmployeeMenu', 'ui/AttendanceMenu'
     )
     function Invoke-EmployeeCheck([string]$source) {
@@ -35,9 +35,13 @@ try {
     }
 
     $objects = @(Build-EmployeeObjects $core)
-    if (!$Menu) {
+    if (!$Menu -and !$Attendance) {
         Invoke-EmployeeCheck 'tests/employee/test_d3_05_06.cpp'
         Invoke-EmployeeCheck 'tests/employee/review_d3_05_06.cpp'
+    }
+    $objects += @(Build-EmployeeObjects $work)
+    if ($Attendance -and !$Menu) {
+        Invoke-EmployeeCheck 'tests/attendance/test_attendance.cpp'
     }
     $objects += @(Build-EmployeeObjects $ui)
     Write-Host 'UI demo: in-memory HRPaySystem, no database writes.'
@@ -45,7 +49,7 @@ try {
     if ($Menu) {
         Invoke-EmployeeCheck 'src/main.cpp'
     } else {
-        Invoke-EmployeeCheck 'tests/ui/test_employee_menu.cpp'
+        if (!$Attendance) { Invoke-EmployeeCheck 'tests/ui/test_employee_menu.cpp' }
         Invoke-EmployeeCheck 'tests/ui/test_menu.cpp'
     }
 } finally {

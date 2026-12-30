@@ -14,6 +14,9 @@ private:
 
 public:
     WorkDate(int day, int month, int year);
+    bool operator==(const WorkDate& other) const;
+    bool belongsTo(const PayPeriod& period) const;
+    int dayOfMonth() const;
     Text iso() const;
     PayPeriod period() const;
 };

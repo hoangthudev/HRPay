@@ -58,5 +58,14 @@ int main() {
     play(app, "2\n3\n13/2026\n12/2026\n0\n0\n");
     check(shows("[TH3]") && shows("giờ chuẩn 216"), "2.3 kỳ sai thì hỏi lại");
     check(shows("NV001 | 0 |") && shows("NV003 | 8 | Chi An (đã nghỉ)"), "2.3 có cả người 0 giờ và người đã nghỉ");
+    check(shows("Tổng cộng 3 nhân viên, 8 giờ"), "2.3 tổng giờ sau xóa vẫn tính người đã nghỉ");
+
+    play(app, "2\n2.1\nNV001\n01/12/2026\n6\n2.2\nNV001\n12/2026\ns\n02/12/2026\n01/12/2026\n0\n25\n7,5\nn\n\n0\n0\n");
+    check(shows("[SG3]") && shows("[SG4]") && shows("từ 6 thành 7.5 giờ") &&
+          screen.find("Lưu số giờ mới?") > screen.find("[SG4]") && shows("Giữ nguyên") &&
+          app.hours("NV001", dec) == 6, "2.2 chỉ xác nhận giờ hợp lệ, từ chối giữ nguyên 6 giờ");
+    play(app, "2\n2.2\nNV001\n12/2026\ns\n01/12/2026\n7,5\ny\n\n2.3\n12/2026\n0\n0\n");
+    check(app.hours("NV001", dec) == 7.5 && shows("Tổng cộng 3 nhân viên, 15.5 giờ"),
+          "2.2 sửa theo ngày, 2.3 cộng đúng giờ lẻ và giờ người đã nghỉ");
     return finish();
 }

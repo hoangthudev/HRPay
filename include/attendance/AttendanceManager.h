@@ -1,10 +1,11 @@
-#pragma once
+#ifndef HRPAY_ATTENDANCE_ATTENDANCEMANAGER_H
+#define HRPAY_ATTENDANCE_ATTENDANCEMANAGER_H
 
 // D3-07 • Huy
 // Mỗi mã chỉ có một dòng công còn hiệu lực trong một ngày. Người đã nghỉ chỉ được tra cứu.
 
-#include "AttendanceRecord.h"
-#include "../employee/EmployeeManager.h"
+#include "attendance/AttendanceRecord.h"
+#include "employee/EmployeeManager.h"
 
 namespace hr {
 
@@ -37,3 +38,5 @@ public:
 };
 
 } // namespace hr
+
+#endif

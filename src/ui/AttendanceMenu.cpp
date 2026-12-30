@@ -84,7 +84,9 @@ static double askHours() {
     while (true) {
         Text raw = ask("Số giờ (H để hủy): ");
         try {
-            return InputNormalizer::number(raw, "SG"); // "SG" là đầu mã lỗi: SG1, SG2.
+            const double hours = InputNormalizer::number(raw, "SG");
+            AttendanceRecord::validateHours(hours);
+            return hours;
         } catch (const ValidationException& e) {
             showError(e);
         }
@@ -94,11 +96,6 @@ static double askHours() {
 static bool confirm(const Text& prompt) {
     Text answer = ask(prompt + " (y/N) ");
     return answer == "y" || answer == "Y";
-}
-
-// SG1 đến SG4 là lỗi số giờ, chỉ cần hỏi lại số giờ.
-static bool isHoursError(const ValidationException& e) {
-    return e.getErrorCode().compare(0, 2, "SG") == 0;
 }
 
 // ---------- Hiển thị ----------
@@ -127,53 +124,35 @@ static void showHistory(const Logs& logs, double total) {
 static void recordWork(HRPaySystem& app) {
     Text id = askEmployee(app, true);
     WorkDate date = askDate();
-    while (true) {
-        double hours = askHours();
-        try {
-            app.log(id, date, hours);
-            std::cout << "Đã ghi " << hours << " giờ cho " << id << " ngày " << showDate(date) << ".\n";
-            return;
-        } catch (const ValidationException& e) {
-            if (!isHoursError(e)) {
-                throw; // Ví dụ NG5: hỏi lại số giờ cũng không giúp được.
-            }
-            showError(e);
-        }
-    }
+    double hours = askHours();
+    app.log(id, date, hours);
+    std::cout << "Đã ghi " << hours << " giờ cho " << id << " ngày " << showDate(date) << ".\n";
 }
 
 // ---------- 2.2 Lịch sử, sửa, xóa ----------
 
-static WorkDate askRow(const Logs& logs) {
+static const AttendanceRecord& askRow(const Logs& logs) {
     while (true) {
-        Text raw = ask("Chọn STT (H để hủy): ");
+        Text raw = ask("Chọn STT hoặc ngày DD/MM/YYYY (H để hủy): ");
         for (std::size_t i = 0; i < logs.size(); ++i) {
-            if (raw == std::to_string(i + 1)) {
-                return logs[i].when();
+            if (raw == std::to_string(i + 1) || raw == showDate(logs[i].when())) {
+                return logs[i];
             }
         }
-        std::cout << "Không có STT này.\n";
+        std::cout << "Không có STT này hoặc ngày đã chọn trong lịch sử.\n";
     }
 }
 
-static void reviseWork(HRPaySystem& app, const Text& id, const WorkDate& date) {
-    while (true) {
-        double hours = askHours();
-        if (!confirm("Lưu số giờ mới?")) {
-            std::cout << "Giữ nguyên.\n";
-            return;
-        }
-        try {
-            app.revise(id, date, hours);
-            std::cout << "Đã sửa ngày " << showDate(date) << " thành " << hours << " giờ.\n";
-            return;
-        } catch (const ValidationException& e) {
-            if (!isHoursError(e)) {
-                throw;
-            }
-            showError(e);
-        }
+static void reviseWork(HRPaySystem& app, const AttendanceRecord& row) {
+    const double hours = askHours();
+    std::cout << row.employee() << " ngày " << showDate(row.when()) << " từ "
+              << row.value() << " thành " << hours << " giờ. ";
+    if (!confirm("Lưu số giờ mới?")) {
+        std::cout << "Giữ nguyên.\n";
+        return;
     }
+    app.revise(row.employee(), row.when(), hours);
+    std::cout << "Đã sửa ngày " << showDate(row.when()) << " thành " << hours << " giờ.\n";
 }
 
 static void eraseWork(HRPaySystem& app, const Text& id, const WorkDate& date) {
@@ -205,9 +184,9 @@ static void viewHistory(HRPaySystem& app) {
             return;
         }
         if (action == "S" || action == "s") {
-            reviseWork(app, id, askRow(logs));
+            reviseWork(app, askRow(logs));
         } else if (action == "X" || action == "x") {
-            eraseWork(app, id, askRow(logs));
+            eraseWork(app, id, askRow(logs).when());
         } else {
             std::cout << "Lựa chọn không hợp lệ.\n";
         }
@@ -221,11 +200,16 @@ static void summarizeMonth(const HRPaySystem& app) {
     std::cout << "Tổng giờ kỳ " << showPeriod(period) << " (giờ chuẩn "
               << period.standardHours() << ")\n"
               << "Mã | Giờ | Họ tên\n";
-    for (const Text& id : app.list()) {
+    const auto ids = app.list();
+    double totalHours = 0;
+    for (const Text& id : ids) {
+        const double hours = app.hours(id, period);
+        totalHours += hours;
         const Employee& e = app.get(id);
-        std::cout << id << " | " << app.hours(id, period) << " | " << e.getFullName()
+        std::cout << id << " | " << hours << " | " << e.getFullName()
                   << (e.isActive() ? "" : " (đã nghỉ)") << "\n";
     }
+    std::cout << "Tổng cộng " << ids.size() << " nhân viên, " << totalHours << " giờ.\n";
 }
 
 // ---------- Menu chấm công ----------

@@ -36,7 +36,7 @@ int main() {
         addEmployee(staff, "NV003", "3");
         AttendanceManager ledger;
         ledger.add(staff, "NV003", day1, 8);
-        check(codeOf([&] { ledger.add(staff, "NV003", day1, 8); }) == "NG5", "A03 ghi trùng 8 giờ báo NG5");
+        check(codeOf([&] { ledger.add(staff, "NV003", day1, 4); }) == "NG5", "A03 đã có 8 giờ, ghi thêm 4 giờ báo NG5");
         staff.removeOrResign("NV003", true);
         check(codeOf([&] { ledger.add(staff, "NV003", day2, 8); }) == "MA5", "A05 khóa thêm sau 8 giờ");
         check(codeOf([&] { ledger.revise(staff, "NV003", day1, 4); }) == "MA5", "A05 khóa sửa 8 giờ");
@@ -44,6 +44,20 @@ int main() {
         const auto rows = ledger.history("NV003", dec);
         check(rows.size() == 1 && rows.front().value() == 8 && ledger.total("NV003", dec) == 8,
               "A05 lịch sử còn một dòng và tổng đúng 8 giờ");
+    }
+    {
+        AttendanceManager overtime;
+        for (int day = 31; day >= 4; --day) {
+            overtime.add(people, "NV001", WorkDate(day, 12, 2025), 8);
+        }
+        overtime.add(people, "NV001", day1, 7.5);
+        const PayPeriod previous(12, 2025);
+        const auto rows = overtime.history("NV001", previous);
+        check(rows.size() == 28 && rows.front().when().iso() == "2025-12-04" &&
+              rows.back().when().iso() == "2025-12-31", "Lịch sử tăng dần tới ngày 31");
+        check(overtime.total("NV001", previous) == 224 && previous.standardHours() < 224 &&
+              overtime.total("NV001", dec) == 7.5, "Không cắt giờ vượt chuẩn, tách năm cùng tháng");
+        check(overtime.total("NV002", previous) == 0, "Không có công trong kỳ trả về 0");
     }
     AttendanceManager book;
     check(codeOf([&] { book.add(people, "NV999", day1, 8); }) == "MA4", "Mã lạ báo MA4");
@@ -89,6 +103,12 @@ int main() {
     broken = image;
     broken["work"][0][3] = "7x";
     check(codeOf([&] { copy.restore(broken, people); }) == "E_WORK_DATA", "Chặn số giờ hỏng");
+    broken = image;
+    broken["work"].back()[4] = "2";
+    check(codeOf([&] { copy.restore(broken, people); }) == "E_WORK_DATA", "Chặn cờ xóa sai ở dòng cuối");
+    broken = image;
+    broken["work"].back()[3] = " 8";
+    check(codeOf([&] { copy.restore(broken, people); }) == "E_WORK_DATA", "Chặn khoảng trắng trong giờ lưu");
     broken = image;
     broken["work"][0][1] = "NV999";
     check(codeOf([&] { copy.restore(broken, people); }) == "MA4", "Chặn công của mã không tồn tại");

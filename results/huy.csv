@@ -118,3 +118,61 @@
 2026-12-30,D3-04,employee/test_parttime,"Khôi phục hồ sơ đã nghỉ vẫn kiểm tra đơn giá",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
 2026-12-30,D3-04,integration/test_employee_pay,"Part-time: 8 giờ theo đơn giá 35.000",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
 2026-12-30,D3-04,integration/test_employee_pay,"Sales: 8/216 lương cơ bản và 5% doanh số",PASS,"Windows C++17, src",005a3a7 + thay đổi chưa commit,Thiên,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A04 0 giờ báo SG3",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A04 nhận 24 giờ",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A04 24,1 giờ báo SG4",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Sửa sai thì giữ 8 giờ",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Dòng đã xóa không sửa được",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A03 đã có 8 giờ, ghi thêm 4 giờ báo NG5",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 khóa thêm sau 8 giờ",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 khóa sửa 8 giờ",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 khóa xóa 8 giờ",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 lịch sử còn một dòng và tổng đúng 8 giờ",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Lịch sử tăng dần tới ngày 31",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Không cắt giờ vượt chuẩn, tách năm cùng tháng",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Không có công trong kỳ trả về 0",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Mã lạ báo MA4",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Hai ngày 8 + 7,5 = 15,5",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Lịch sử xếp theo ngày",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A03 trùng ngày báo NG5",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A03 tổng không đổi",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Người khác cùng ngày vẫn ghi được",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A07 tách tháng 11 và 12",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Sửa thành 25 giờ bị từ chối",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A06 xóa xong không cộng nữa",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Xóa lần hai báo ROW",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A06 thêm lại cùng ngày được",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Dòng đã xóa vẫn tính là có lịch sử",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 nghỉ rồi khóa thêm",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 nghỉ rồi khóa sửa",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 nghỉ rồi khóa xóa",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"A05 nghỉ rồi vẫn xem được",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Nạp lại đủ 5 dòng, kể cả dòng đã xóa",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Tổng giờ sau khi nạp không đổi",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Chặn hai dòng hiệu lực cùng ngày",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Chặn số giờ hỏng",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Chặn cờ xóa sai ở dòng cuối",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Chặn khoảng trắng trong giờ lưu",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Chặn công của mã không tồn tại",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Nạp lỗi thì dữ liệu cũ còn nguyên",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Nạp lỗi giữ nguyên cả sổ, gồm dòng đã xóa",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"7,5 giờ công ra 262.500 đồng",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Sửa thành 8 giờ ra 280.000 đồng",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Xóa mềm ngày đầu chỉ còn 2 giờ tính lương",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,attendance/test_attendance,"Ghi lại ngày đã xóa rồi nạp lại chỉ tính 6 + 2 giờ",PASS,"Windows C++17, src",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"M01 gõ chữ rồi vẫn vào được mục 1",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"Chọn 0 thì thoát",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"Hết dữ liệu nhập thì tự thoát, không lặp mãi",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"M04 nhập 25, abc rồi 7,5",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.1 trùng ngày báo NG5",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.1 hỏi lại khi sai, H để hủy",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.1 chặn người đã nghỉ",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.2 sửa thành 8 giờ",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"M06 từ chối xóa thì không đổi",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.2 xóa xong lịch sử trống",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.2 người đã nghỉ chỉ xem",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.3 kỳ sai thì hỏi lại",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.3 có cả người 0 giờ và người đã nghỉ",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.3 tổng giờ sau xóa vẫn tính người đã nghỉ",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.2 chỉ xác nhận giờ hợp lệ, từ chối giữ nguyên 6 giờ",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review
+2026-12-31,D3-07,ui/test_menu,"2.2 sửa theo ngày, 2.3 cộng đúng giờ lẻ và giờ người đã nghỉ",PASS,"Windows C++17, HRPaySystem trong bộ nhớ",ba1e8da + thay đổi chưa commit,Minh Luân,Chờ review

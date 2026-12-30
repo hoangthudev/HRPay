@@ -80,7 +80,7 @@ if ($LASTEXITCODE -eq 0) { .\build\edges56.exe }
 - Kiểm tra duy nhất theo CCCD và số điện thoại dùng chung cho thêm, sửa và nạp, kể cả thứ tự ngược. So mã chính xác, hạn chế khớp loại, bảo toàn độ chính xác hoa hồng, kiểm tra định dạng thập phân và đơn vị. Thêm EmployeeMenu 1.1–1.3 gọi HRPaySystem. Giữ quy tắc tên không dấu của D3-01, cho tìm tên có dấu. Không đổi công thức lương.
 - Windows C++17, `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1` đạt 3 nhóm gốc và 20/20 kiểm tra bổ sung bằng lớp thật. 14/14 ca menu nhân viên và 13/13 ca điều hướng, chấm công đạt với HRPaySystem giả. Thêm `-Menu` đã thử tạo nhân viên Full-time, xem danh sách, quay lại và thoát. MSYS2 `bash tests/run-huy.sh` đạt 112/112, có trùng các ca UI. Đã ghi kết quả bổ sung vào results/minhluan.csv.
 - `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` chưa liên kết được. Hàm ConsoleMenu::employees đã có, menu mới gọi thêm 5 hàm chưa có ở D3-10. Còn 14 hàm HRPaySystem và ConsoleMenu::payroll của D3-09. Không chạy hrpay.exe. Cần kiểm thử SQLite, lịch sử doanh số và bảng lương với bản ghép. Chưa tích hợp các commit D3-04 từ main.
-=======
+
 ## 2026-12-30 — Kiểm tra main 005a3a7 sau khi ghép PR 46–48
 
 - Windows C++17. `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` không liên kết được, thiếu 17 hàm thuộc EmployeeManager, ConsoleMenu, HRPaySystem và InputNormalizer. Xem build/merge-check.log. Không chạy hrpay.exe.
@@ -110,3 +110,34 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException
 
 - Tạo hai file Word review và kiểm thử D3-04 dựa trên lần chạy tests/run-d304.ps1 đã ghi trên (26 ca đơn vị, 2 ca tích hợp). Đã kiểm tra 5 trang trong Word. Chưa kiểm tra làm tròn tại PayrollManager hay bản ghép đầy đủ.
 
+## 2026-12-30 — Kiểm tra main b6b3c87 sau khi ghép D3-01 đến D3-04
+
+- Windows C++17. `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` lỗi liên kết. So sánh build/main49-build.log với build/merge-check.log của 005a3a7 cho cùng 17 tên hàm thiếu. HRPaySystem thiếu 9, InputNormalizer thiếu 5, ConsoleMenu thiếu 2 và EmployeeManager thiếu 1. Chưa chạy hrpay.exe, SQLite hoặc bảng lương thật.
+- Dùng `powershell -NoProfile -ExecutionPolicy Bypass -File` lần lượt với tests/employee/run.ps1 (76/76), tests/run-d302.ps1 (33/33), tests/run-d304.ps1 (28/28, gồm 2 ca tích hợp). D3-03 đạt 33/33 với SalesEmployee và 16/16 với SalesInputDoubles. Tổng bốn phần 186/186. Biên dịch D3-03 rồi chạy từng tệp mới khi thành công.
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/employee/Employee.cpp src/attendance/CalendarUtils.cpp src/attendance/PayPeriod.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp tests/employee/SalesEmployeeTest.cpp -o build/main49-sales0.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/employee/Employee.cpp src/attendance/CalendarUtils.cpp src/attendance/PayPeriod.cpp src/employee/SalesEmployee.cpp src/payroll/SalaryInput.cpp tests/ui/SalesInputTest.cpp src/ui/SalesInput.cpp tests/doubles/SalesInputDoubles.cpp src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp -o build/main49-sales1.exe
+```
+
+- MSYS2 `bash tests/run-huy.sh` đạt 109/109, có trùng ca D3-02 và D3-04 nên không cộng dồn. Không còn lỗi HT3 ở test_parttime và test_menu. Dùng `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp @objs -o build/main49-menu.exe` với các .o vừa tạo ở build/huy. Menu dùng HRPaySystem, EmployeeManager và InputNormalizer giả ghi 7,5 giờ cho NV001, tổng hợp đúng 7,5 giờ tháng 12/2026 và thoát bình thường.
+
+## 2026-12-31 — Kiểm thử sau PR #50
+
+- Mã trong src, include, tests và build.ps1 trên main cục bộ khớp origin/main f80a5b8. Git còn xung đột ở AI-log.md. Chỉ ghi thêm mục này sau vùng xung đột, không stage hoặc kết thúc merge.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` thiếu 14 hàm HRPaySystem và ConsoleMenu::payroll như trước khi ghép. Chưa chạy hrpay.exe hoặc kiểm tra SQLite và bảng lương thật.
+- Chạy PowerShell với -File tests/run-d302.ps1 (33/33), tests/run-d304.ps1 (15 + 2) và tests/run-d30506.ps1 (3 nhóm gốc, 20 ca bổ sung, 14 ca menu nhân viên, 13 ca điều hướng đều đạt). D3-01 biên dịch EmployeeTest.cpp với Employee.cpp và ValidationException.cpp đạt 76/76. D3-03 dùng hai lệnh g++ ở mục PR 46–48 với tên đầu ra pr50-sales0.exe và pr50-sales1.exe đạt 33 và 16 ca, phần nhập dùng SalesInputDoubles.
+- Dùng `git show b6b3c87:tests/employee/test_parttime.cpp` lấy bản cũ vào build và biên dịch với cùng nguồn D3-04, 26/26 đạt. Test trên PR #50 chỉ còn 15 ca đơn vị. Dùng `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude $source @objs tests/doubles/HRPaySystem.cpp -o $exe` với các .o mới trong build/d30506 cho tests/attendance/test_attendance.cpp (37/37) và src/main.cpp. Menu giả tạo NV010 và ghi, tổng hợp đúng 7,5 giờ tháng 12/2026. Xem build/pr50-menu.log.
+
+## 2026-12-31 — Hợp nhất nhật ký sau PR #50
+
+- Đã đối chiếu và giữ nội dung của cả hai nhánh cùng kết quả kiểm thử sau PR #50. Đã loại bỏ các dấu xung đột. Chỉ sửa nhật ký, không thay đổi mã nguồn hay chạy lại chương trình.
+
+
+## 2026-12-31 — D3-07 quản lý chấm công
+
+- Đối chiếu mục 2.1–2.3 với phân công và thiết kế. Hoàn thiện mã có sẵn trên nhánh feature/D3-07-quan-ly-cham-cong. Lịch sử và tổng giờ dùng chung bộ lọc theo nhân viên, tháng và năm, bỏ qua dòng xóa mềm. Menu cho chọn STT hoặc ngày, kiểm tra giờ trước khi xác nhận sửa và hiển thị tổng giờ toàn danh sách.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1` đạt 42/42 kiểm tra nghiệp vụ với mã thật và 16/16 kiểm tra giao diện với HRPaySystem trong bộ nhớ. Đã ghi 58 kết quả vào results/huy.csv.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33, gồm NG4 và NM3.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1 -Menu` ghi 8 giờ cho NV001 ngày 01/12/2026, ghi thêm 4 giờ cùng ngày báo NG5, NV001 vẫn có 8 giờ. Tổng 16 giờ gồm 8 giờ của NV003 đã nghỉ.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` chưa liên kết được do thiếu 14 hàm HRPaySystem và ConsoleMenu::payroll. Chưa chạy hrpay.exe hoặc xác minh lưu SQLite và cập nhật bảng lương thật.

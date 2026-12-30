@@ -1,7 +1,9 @@
 #include "attendance/AttendanceManager.h"
 
 #include <algorithm>
+#include <array>
 #include <limits>
+#include <locale>
 #include <set>
 #include <sstream>
 #include <utility>
@@ -15,27 +17,30 @@ static void requireActive(const hr::EmployeeManager& employees, const hr::Text& 
     }
 }
 
-// Vị trí dòng còn hiệu lực của một người trong một ngày, hoặc -1 nếu không có.
-static int findLive(const hr::Logs& records, const hr::Text& id, const hr::WorkDate& date) {
-    for (std::size_t i = 0; i < records.size(); ++i) {
-        const hr::AttendanceRecord& r = records[i];
-        if (!r.isDeleted() && r.employee() == id && r.when().iso() == date.iso()) {
-            return static_cast<int>(i);
-        }
-    }
-    return -1;
+static hr::Logs::iterator findLive(hr::Logs& records, const hr::Text& id, const hr::WorkDate& date) {
+    return std::find_if(records.begin(), records.end(), [&](const auto& row) {
+        return !row.isDeleted() && row.employee() == id && row.when() == date;
+    });
 }
 
-static int requireLive(const hr::Logs& records, const hr::Text& id, const hr::WorkDate& date) {
-    int index = findLive(records, id, date);
-    if (index == -1) {
+static hr::AttendanceRecord& requireLive(hr::Logs& records, const hr::Text& id,
+                                         const hr::WorkDate& date) {
+    auto row = findLive(records, id, date);
+    if (row == records.end()) {
         throw hr::ValidationException("ROW", "Không có dòng công còn hiệu lực trong ngày này.");
     }
-    return index;
+    return *row;
 }
 
-static bool earlier(const hr::AttendanceRecord& a, const hr::AttendanceRecord& b) {
-    return a.when().iso() < b.when().iso();
+// Mỗi ngày có tối đa một dòng hiệu lực. Duyệt theo ngày để lịch sử và tổng cùng thứ tự.
+static auto monthByDay(const hr::Logs& records, const hr::Text& id, const hr::PayPeriod& period) {
+    std::array<const hr::AttendanceRecord*, 31> days{};
+    for (const auto& row : records) {
+        if (!row.isDeleted() && row.employee() == id && row.when().belongsTo(period)) {
+            days[row.when().dayOfMonth() - 1] = &row;
+        }
+    }
+    return days;
 }
 
 static hr::ValidationException badData() {
@@ -45,6 +50,7 @@ static hr::ValidationException badData() {
 // Đổi giờ sang chuỗi mà không mất phần lẻ, ví dụ 7.5.
 static hr::Text hoursToText(double hours) {
     std::ostringstream out;
+    out.imbue(std::locale::classic());
     out.precision(std::numeric_limits<double>::max_digits10);
     out << hours;
     return out.str();
@@ -53,7 +59,8 @@ static hr::Text hoursToText(double hours) {
 static double textToHours(const hr::Text& text) {
     std::istringstream in(text);
     double hours = 0;
-    in >> hours;
+    in.imbue(std::locale::classic());
+    in >> std::noskipws >> hours;
     if (in.fail() || in.peek() != std::istringstream::traits_type::eof()) {
         throw badData();
     }
@@ -80,42 +87,43 @@ namespace hr {
 void AttendanceManager::add(const EmployeeManager& employees, const Text& id,
                             const WorkDate& date, double h) {
     requireActive(employees, id);
-    if (findLive(records, id, date) != -1) {
+    if (findLive(records, id, date) != records.end()) {
         throw ValidationException("NG5", "Ngày này đã có công. Hãy sửa ở mục 2.2.");
     }
-    records.push_back(AttendanceRecord(id, date, h)); // Constructor kiểm tra số giờ.
+    records.emplace_back(id, date, h); // Constructor kiểm tra số giờ.
 }
 
 void AttendanceManager::revise(const EmployeeManager& employees, const Text& id,
                                const WorkDate& date, double h) {
     requireActive(employees, id);
-    records[requireLive(records, id, date)].revise(h);
+    requireLive(records, id, date).revise(h);
 }
 
 // Xóa mềm: dòng vẫn nằm trong vector nhưng không được cộng nữa.
 void AttendanceManager::erase(const EmployeeManager& employees, const Text& id,
                               const WorkDate& date) {
     requireActive(employees, id);
-    records[requireLive(records, id, date)].markDeleted();
+    requireLive(records, id, date).markDeleted();
 }
 
 // ---------- 2.2 và 2.3: xem và cộng giờ, không cần còn làm việc ----------
 
 Logs AttendanceManager::history(const Text& id, const PayPeriod& period) const {
     Logs result;
-    for (const AttendanceRecord& r : records) {
-        if (!r.isDeleted() && r.employee() == id && r.when().period().key() == period.key()) {
-            result.push_back(r);
+    for (const auto* row : monthByDay(records, id, period)) {
+        if (row) {
+            result.push_back(*row);
         }
     }
-    std::sort(result.begin(), result.end(), earlier);
     return result;
 }
 
 double AttendanceManager::total(const Text& id, const PayPeriod& period) const {
     double sum = 0;
-    for (const AttendanceRecord& r : history(id, period)) {
-        sum += r.value();
+    for (const auto* row : monthByDay(records, id, period)) {
+        if (row) {
+            sum += row->value();
+        }
     }
     return sum;
 }
@@ -134,11 +142,12 @@ bool AttendanceManager::hasHistory(const Text& id) const {
 
 void AttendanceManager::dump(Image& image) const {
     Rows rows;
+    rows.reserve(records.size());
     for (const AttendanceRecord& r : records) {
         rows.push_back({std::to_string(rows.size() + 1), r.employee(), r.when().iso(),
                         hoursToText(r.value()), r.isDeleted() ? "1" : "0"});
     }
-    image["work"] = rows;
+    image["work"] = std::move(rows);
 }
 
 void AttendanceManager::restore(const Image& image, const EmployeeManager& employees) {
@@ -147,6 +156,7 @@ void AttendanceManager::restore(const Image& image, const EmployeeManager& emplo
     std::set<std::pair<Text, Text>> liveDays;
     Image::const_iterator table = image.find("work");
     if (table != image.end()) {
+        loaded.reserve(table->second.size());
         for (const Row& row : table->second) {
             if (row.size() != 5 || (row[4] != "0" && row[4] != "1")) {
                 throw badData();
@@ -158,7 +168,7 @@ void AttendanceManager::restore(const Image& image, const EmployeeManager& emplo
                 throw badData();
             }
             // Không gọi add() vì người đã nghỉ vẫn phải nạp lại được công cũ.
-            loaded.push_back(AttendanceRecord(row[1], date, textToHours(row[3]), deleted));
+            loaded.emplace_back(row[1], date, textToHours(row[3]), deleted);
         }
     }
     records.swap(loaded);

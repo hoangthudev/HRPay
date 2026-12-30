@@ -21,6 +21,18 @@ WorkDate::WorkDate(int day, int month, int year)
     }
 }
 
+bool WorkDate::operator==(const WorkDate& other) const {
+    return std::tie(year, month, day) == std::tie(other.year, other.month, other.day);
+}
+
+bool WorkDate::belongsTo(const PayPeriod& period) const {
+    return year == period.getYear() && month == period.getMonth();
+}
+
+int WorkDate::dayOfMonth() const {
+    return day;
+}
+
 Text WorkDate::iso() const {
     return calendar::yearMonth(year, month) + "-" + calendar::twoDigits(day);
 }

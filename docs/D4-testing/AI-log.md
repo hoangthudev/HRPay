@@ -132,3 +132,12 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException
 ## 2026-12-31 — Hợp nhất nhật ký sau PR #50
 
 - Đã đối chiếu và giữ nội dung của cả hai nhánh cùng kết quả kiểm thử sau PR #50. Đã loại bỏ các dấu xung đột. Chỉ sửa nhật ký, không thay đổi mã nguồn hay chạy lại chương trình.
+
+
+## 2026-12-31 — D3-07 quản lý chấm công
+
+- Đối chiếu mục 2.1–2.3 với phân công và thiết kế. Hoàn thiện mã có sẵn trên nhánh feature/D3-07-quan-ly-cham-cong. Lịch sử và tổng giờ dùng chung bộ lọc theo nhân viên, tháng và năm, bỏ qua dòng xóa mềm. Menu cho chọn STT hoặc ngày, kiểm tra giờ trước khi xác nhận sửa và hiển thị tổng giờ toàn danh sách.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1` đạt 42/42 kiểm tra nghiệp vụ với mã thật và 16/16 kiểm tra giao diện với HRPaySystem trong bộ nhớ. Đã ghi 58 kết quả vào results/huy.csv.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1` đạt 33/33, gồm NG4 và NM3.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1 -Menu` ghi 8 giờ cho NV001 ngày 01/12/2026, ghi thêm 4 giờ cùng ngày báo NG5, NV001 vẫn có 8 giờ. Tổng 16 giờ gồm 8 giờ của NV003 đã nghỉ.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` chưa liên kết được do thiếu 14 hàm HRPaySystem và ConsoleMenu::payroll. Chưa chạy hrpay.exe hoặc xác minh lưu SQLite và cập nhật bảng lương thật.

@@ -4,24 +4,24 @@
 
 #include <cmath>
 
+namespace hr {
+
 // Dùng chung cho lúc tạo mới và lúc sửa, để hai nơi có cùng một quy tắc.
-static void checkHours(double hours) {
+void AttendanceRecord::validateHours(double hours) {
     if (!std::isfinite(hours)) {
-        throw hr::ValidationException("SG2", "Số giờ phải là một con số.");
+        throw ValidationException("SG2", "Số giờ phải là một con số.");
     }
     if (hours <= 0) {
-        throw hr::ValidationException("SG3", "Số giờ phải lớn hơn 0.");
+        throw ValidationException("SG3", "Số giờ phải lớn hơn 0.");
     }
     if (hours > 24) {
-        throw hr::ValidationException("SG4", "Một ngày không quá 24 giờ.");
+        throw ValidationException("SG4", "Một ngày không quá 24 giờ.");
     }
 }
 
-namespace hr {
-
 AttendanceRecord::AttendanceRecord(const Text& id, const WorkDate& date, double hours, bool deleted)
     : id(id), date(date), hours(hours), deleted(deleted) {
-    checkHours(hours);
+    validateHours(hours);
 }
 
 const Text& AttendanceRecord::employee() const {
@@ -44,7 +44,7 @@ void AttendanceRecord::revise(double h) {
     if (deleted) {
         throw ValidationException("ROW", "Dòng công này đã bị xóa.");
     }
-    checkHours(h); // Ném lỗi ở đây thì dòng dưới không chạy, giờ cũ còn nguyên.
+    validateHours(h); // Ném lỗi ở đây thì dòng dưới không chạy, giờ cũ còn nguyên.
     hours = h;
 }
 

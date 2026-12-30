@@ -66,6 +66,22 @@ Trong `tests/`, đặt kiểm thử từng mô-đun vào thư mục cùng tên, 
 | `data/local/` | Dữ liệu riêng trên máy, Git bỏ qua |
 | `exports/`, `build/` | Báo cáo xuất ra và kết quả biên dịch, Git bỏ qua |
 
+## Kiểm thử D3-05 và D3-06
+
+Từ thư mục gốc, chạy bộ kiểm thử nghiệp vụ và giao diện trong PowerShell.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1
+```
+
+Để nhập thử dữ liệu giả, thêm `-Menu` vào cuối lệnh rồi chọn **1. Nhân viên**. Bản thử dùng `EmployeeManager`, `InputNormalizer` và ba lớp nhân viên thật. Phần điều phối dùng `tests/doubles/HRPaySystem.cpp`, chỉ xét lịch sử công và giữ dữ liệu trong bộ nhớ đến khi thoát. Kiểm tra lịch sử lương, doanh số và lưu SQLite thuộc bản ghép D3-08 đến D3-10.
+
+- **1.1** tạo nhân viên. Nhập tên không dấu theo quy tắc D3-01. Chọn loại trước khi nhập các trường lương.
+- **1.2** xem danh sách theo mã, loại, trạng thái, cấu hình lương và số lượng.
+- **1.3** tìm chính xác mã, tìm một phần tên có hoặc không dấu, hoặc tìm theo loại. Chọn mã trong kết quả. Nhấn `S` để sửa, Enter để giữ giá trị hiện tại hoặc `X` để xem yêu cầu xác nhận xóa/nghỉ việc. Chỉ `Y` mới xác nhận.
+
+Nhấn `H` để hủy thao tác đang nhập. Nhấn `0` để quay lại menu chính.
+
 ## Tài liệu
 
 - [D1 – Yêu cầu](docs/D1-requirements/) gồm D1-05 và D1-07.

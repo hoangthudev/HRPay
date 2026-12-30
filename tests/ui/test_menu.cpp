@@ -31,8 +31,8 @@ int main() {
     HRPaySystem app("test.db");
     PayPeriod dec(12, 2026);
 
-    play(app, "abc\n1\n0\n");
-    check(shows("Lựa chọn không hợp lệ") && shows("Màn hình Nhân viên"), "M01 gõ chữ rồi vẫn vào được mục 1");
+    play(app, "abc\n1\n0\n0\n"); // Thoát menu nhân viên rồi thoát chương trình.
+    check(shows("Lựa chọn không hợp lệ") && shows("Màn hình Nhân viên") && shows("1.1 Tạo nhân viên"), "M01 gõ chữ rồi vẫn vào được mục 1");
     check(shows("Tạm biệt"), "Chọn 0 thì thoát");
     play(app, "2\n");
     check(true, "Hết dữ liệu nhập thì tự thoát, không lặp mãi");

@@ -1,0 +1,92 @@
+﻿Ngày,Issue,Bộ kiểm thử,Dữ liệu và kết quả đã kiểm tra,Kết quả,Môi trường,Commit,Người được phân công review,Trạng thái review
+2026-12-30,D3-02,attendance/test_payperiod,12/2026 có 216 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,03/2026 có 208 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,02/2026 có 192 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,"02/2024 nhuận, có 200 giờ",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,"02/2000 nhuận, có 200 giờ",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,"02/1900 không nhuận, có 192 giờ",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,Đọc lại đúng tháng và năm,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,key() thêm số 0: 2026-03,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,key() của 12/2026 là 2026-12,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,Nhận tháng 1,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,Tháng 0 báo TH3,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,Tháng 13 báo TH3,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,Năm 26 báo NM2,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,Nhận tháng hiện tại,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_payperiod,Tháng sau báo NM3,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,A01 nhận 29/02/2024,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,A01 chặn 29/02/2026,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,Năm 2000 là năm nhuận,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,Năm 1900 không nhuận,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,Tháng 4 không có ngày 31,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,Chặn ngày 0,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,Chặn tháng 13,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,Nhận ngày hôm nay,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,A08 chặn ngày mai,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,iso() thêm số 0,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-02,attendance/test_workdate,period() đúng tháng,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-04,employee/test_parttime,P01 80 giờ ra 2.800.000,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P02 7,5 giờ ra 262.500",PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P03 224 giờ ra 7.840.000, không trần",PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,P04 đơn giá 0 báo DG3,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,P04 vẫn giữ 35.000,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,P05 thừa phụ cấp,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,Thiếu đơn giá báo DG1,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,P06 không cần doanh số,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,"P07 chưa làm tròn: 17.500,5",PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,0 giờ báo E_PAY_HOURS,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,P08 đã nghỉ thì khóa sửa,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,P08 vẫn tính được kỳ cũ,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,Không tạo được với đơn giá âm,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,Sửa đơn giá hợp lệ,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-04,employee/test_parttime,Tên loại là Part-time,PASS,"macOS C++17, tests/doubles",31314dd,Thiên,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A04 0 giờ báo SG3,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A04 nhận 24 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,"A04 24,1 giờ báo SG4",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Sửa sai thì giữ 8 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Dòng đã xóa không sửa được,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A03 ghi trùng 8 giờ báo NG5,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 khóa thêm sau 8 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 khóa sửa 8 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 khóa xóa 8 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 lịch sử còn một dòng và tổng đúng 8 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Mã lạ báo MA4,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,"Hai ngày 8 + 7,5 = 15,5",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Lịch sử xếp theo ngày,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A03 trùng ngày báo NG5,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A03 tổng không đổi,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Người khác cùng ngày vẫn ghi được,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A07 tách tháng 11 và 12,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Sửa thành 25 giờ bị từ chối,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A06 xóa xong không cộng nữa,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Xóa lần hai báo ROW,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A06 thêm lại cùng ngày được,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Dòng đã xóa vẫn tính là có lịch sử,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 nghỉ rồi khóa thêm,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 nghỉ rồi khóa sửa,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 nghỉ rồi khóa xóa,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,A05 nghỉ rồi vẫn xem được,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,"Nạp lại đủ 5 dòng, kể cả dòng đã xóa",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Tổng giờ sau khi nạp không đổi,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Chặn hai dòng hiệu lực cùng ngày,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Chặn số giờ hỏng,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Chặn công của mã không tồn tại,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Nạp lỗi thì dữ liệu cũ còn nguyên,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,"Nạp lỗi giữ nguyên cả sổ, gồm dòng đã xóa",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,"7,5 giờ công ra 262.500 đồng",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Sửa thành 8 giờ ra 280.000 đồng,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Xóa mềm ngày đầu chỉ còn 2 giờ tính lương,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-07,attendance/test_attendance,Ghi lại ngày đã xóa rồi nạp lại chỉ tính 6 + 2 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân,Chờ review
+2026-12-30,D3-11,ui/test_menu,M01 gõ chữ rồi vẫn vào được mục 1,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,Chọn 0 thì thoát,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,"Hết dữ liệu nhập thì tự thoát, không lặp mãi",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,"M04 nhập 25, abc rồi 7,5",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,2.1 trùng ngày báo NG5,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,"2.1 hỏi lại khi sai, H để hủy",PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,2.1 chặn người đã nghỉ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,2.2 sửa thành 8 giờ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,M06 từ chối xóa thì không đổi,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,2.2 xóa xong lịch sử trống,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,2.2 người đã nghỉ chỉ xem,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,2.3 kỳ sai thì hỏi lại,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review
+2026-12-30,D3-11,ui/test_menu,2.3 có cả người 0 giờ và người đã nghỉ,PASS,"macOS C++17, tests/doubles",31314dd,Minh Luân và chủ từng mục,Chờ review

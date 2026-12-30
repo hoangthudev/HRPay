@@ -3,7 +3,7 @@
 
 #include <cctype>
 #include <cmath>
-#include <cstdlib>
+#include <charconv>
 #include <limits>
 #include <utility>
 #include <vector>
@@ -401,29 +401,32 @@ double InputNormalizer::number(const Text& raw, const Text& field) {
         throw ValidationException(codes.first, "Giá trị số không được để trống.");
     }
 
-    // Bỏ hậu tố "giờ", "gio", "%", "h"
-    if (s.size() >= 5 && s.compare(s.size() - 5, 5, "gi\xE1\xBB\x9D") == 0) {
-        s = trim(s.substr(0, s.size() - 5));
-    } else if (endsWithIgnoreCase(s, "gio")) {
-        s = trim(s.substr(0, s.size() - 3));
-    } else if (!s.empty() && (s.back() == '%' || s.back() == 'h' || s.back() == 'H')) {
+    const bool isCommission = codes.first == "HH1";
+    if (isCommission && s.back() == '%') {
         s = trim(s.substr(0, s.size() - 1));
+    } else if (!isCommission) {
+        if (endsWithIgnoreCase(s, "giờ")) {
+            s = trim(s.substr(0, s.size() - Text("giờ").size()));
+        } else if (endsWithIgnoreCase(s, "gio")) {
+            s = trim(s.substr(0, s.size() - 3));
+        } else if (s.back() == 'h' || s.back() == 'H') {
+            s = trim(s.substr(0, s.size() - 1));
+        }
     }
 
-    if (s.empty()) {
-        throw ValidationException(codes.second, "Giá trị phải là số hợp lệ.");
-    }
-
+    // Chỉ nhận số thập phân. Không để trình chuyển đổi tự hiểu 0x10 hoặc 1e2.
     for (char& c : s) {
         if (c == ',') c = '.';
     }
-
-    char* endPtr = nullptr;
-    const double val = std::strtod(s.c_str(), &endPtr);
-    if (endPtr == s.c_str() || *endPtr != '\0' || !std::isfinite(val)) {
-        throw ValidationException(codes.second, "Giá trị phải là số hợp lệ.");
+    const char* first = s.data();
+    const char* last = first + s.size();
+    if (s.size() > 1 && s[0] == '+' && s[1] != '-') ++first;
+    double value = 0;
+    const auto parsed = std::from_chars(first, last, value, std::chars_format::fixed);
+    if (parsed.ec != std::errc{} || parsed.ptr != last || !std::isfinite(value)) {
+        throw ValidationException(codes.second, "Giá trị phải là số thập phân đúng đơn vị.");
     }
-    return val;
+    return value;
 }
 
 WorkDate InputNormalizer::date(const Text& raw) {

@@ -13,7 +13,7 @@ static SalaryUpdateInput rate(Money value) {
 }
 
 static PartTimeEmployee make(Money value, EmploymentStatus state = EmploymentStatus::Active) {
-    return PartTimeEmployee("NV002", "Bình An", "000000000002", "0900000002", rate(value), state);
+    return PartTimeEmployee("NV002", "Binh An", "000000000002", "0900000002", rate(value), state);
 }
 
 int main() {

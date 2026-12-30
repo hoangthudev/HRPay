@@ -1,9 +1,10 @@
-#pragma once
+#ifndef HRPAY_COMMON_INPUT_NORMALIZER_H
+#define HRPAY_COMMON_INPUT_NORMALIZER_H
 
 // D3-05 • Minh Luân
 // Chuẩn hóa dữ liệu nhập trước khi chuyển cho các lớp nghiệp vụ. Giữ số 0 đầu điện thoại.
 
-#include "../attendance/WorkDate.h"
+#include "attendance/WorkDate.h"
 
 namespace hr {
 
@@ -21,3 +22,5 @@ public:
 };
 
 } // namespace hr
+
+#endif

@@ -5,7 +5,10 @@
 #include "common/InputNormalizer.h"
 
 #include <algorithm>
+#include <charconv>
 #include <iomanip>
+#include <limits>
+#include <locale>
 #include <sstream>
 
 namespace hr {
@@ -41,45 +44,44 @@ EmploymentStatus textToStatus(const Text& s) {
     throw ValidationException("E_STATUS", "Trạng thái nhân viên không hợp lệ.");
 }
 
-Money parseRowMoney(const Text& s) {
-    if (s.empty()) return 0;
-    try {
-        std::size_t pos = 0;
-        const Money val = std::stoll(s, &pos);
-        if (pos != s.size()) {
-            throw ValidationException("E_STORAGE_ROW", "Giá trị tiền trong bảng employee không hợp lệ.");
-        }
-        return val;
-    } catch (const ValidationException&) {
-        throw;
-    } catch (const std::exception&) {
-        throw ValidationException("E_STORAGE_ROW", "Giá trị tiền trong bảng employee không hợp lệ.");
+// Dữ liệu lưu trữ không phụ thuộc dấu thập phân theo vùng của máy.
+template <typename Number>
+Number parseRowNumber(const Text& text) {
+    Number value{};
+    const char* end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end) {
+        throw ValidationException("E_STORAGE_ROW", "Giá trị số trong bảng employee không hợp lệ.");
     }
-}
-
-double parseRowDouble(const Text& s) {
-    if (s.empty()) return 0.0;
-    try {
-        std::size_t pos = 0;
-        const double val = std::stod(s, &pos);
-        if (pos != s.size()) {
-            throw ValidationException("E_STORAGE_ROW", "Giá trị tỷ lệ trong bảng employee không hợp lệ.");
-        }
-        return val;
-    } catch (const ValidationException&) {
-        throw;
-    } catch (const std::exception&) {
-        throw ValidationException("E_STORAGE_ROW", "Giá trị tỷ lệ trong bảng employee không hợp lệ.");
-    }
+    return value;
 }
 
 Text doubleToText(double v) {
     std::ostringstream oss;
-    oss << std::setprecision(12) << v;
+    oss.imbue(std::locale::classic());
+    oss << std::setprecision(std::numeric_limits<double>::max_digits10) << v;
     return oss.str();
 }
 
 } // namespace
+
+void EmployeeManager::checkUnique(const Text& id, const Text& cid, const Text& phone,
+                                  bool active, const Employee* editing) const {
+    for (const auto& other : staff) {
+        if (other.get() == editing) continue;
+        if (other->getEmployeeId() == id) {
+            throw ValidationException("MA3", "Mã nhân viên đã được dùng.");
+        }
+        const bool samePerson = other->getCitizenId() == cid;
+        if (samePerson && active && other->isActive()) {
+            throw ValidationException("CC5", "CCCD đã thuộc về nhân viên đang làm việc.");
+        }
+        // BR-04: số cũ chỉ được dùng lại cho cùng CCCD, kể cả khi nạp ngược thứ tự.
+        if (!samePerson && other->getPhoneNumber() == phone) {
+            throw ValidationException("DT6", "Số điện thoại đã thuộc về người khác.");
+        }
+    }
+}
 
 void EmployeeManager::add(
     const Text& id,
@@ -88,24 +90,9 @@ void EmployeeManager::add(
     const Text& phone,
     const Text& type,
     const SalaryUpdateInput& cfg) {
-    // 1. Tạo đối tượng trước để xác thực toàn bộ dữ liệu Tầng 2 (YC1)
     auto emp = makeEmployee(id, name, cid, phone, type, cfg, EmploymentStatus::Active);
 
-    // 2. Kiểm tra trùng lặp Tầng 3: Mã NV duy nhất toàn bộ; CCCD/SĐT chỉ chống trùng với người Active (hỗ trợ tái tuyển)
-    for (const auto& existing : staff) {
-        if (existing->getEmployeeId() == emp->getEmployeeId()) {
-            throw ValidationException("MA3", "Mã nhân viên đã được dùng, hãy nhập mã khác.");
-        }
-        if (existing->isActive()) {
-            if (existing->getCitizenId() == emp->getCitizenId()) {
-                throw ValidationException("CC5", "CCCD này đã thuộc về một nhân viên đang làm việc.");
-            }
-            if (existing->getPhoneNumber() == emp->getPhoneNumber()) {
-                throw ValidationException("DT6", "Số điện thoại này đã có nhân viên đang làm việc dùng.");
-            }
-        }
-    }
-
+    checkUnique(id, cid, phone, emp->isActive());
     staff.push_back(std::move(emp));
 }
 
@@ -132,24 +119,23 @@ Ids EmployeeManager::search(const Text& field, const Text& value) const {
     const Text query = InputNormalizer::key(value); // Ném TK1 nếu rỗng
     const Text mode = field.empty() ? Text("all") : InputNormalizer::key(field);
 
+    const bool byId = mode == "id" || mode == "ma" || mode == "code";
+    const bool byName = mode == "name" || mode == "ten" || mode == "hoten" || mode == "ho ten";
+    const bool byType = mode == "type" || mode == "loai";
+    const bool all = mode == "all";
+    const Text code = InputNormalizer::code(value);
+    // Giữ các bí danh đã dùng trong MR1, không khớp một phần mã hay nhãn loại.
+    Text typeKey = query;
+    if (query == "part" || query == "parttime") typeKey = "part time";
+    if (query == "full" || query == "fulltime") typeKey = "full time";
+    if (query == "sale") typeKey = "sales";
+
     Ids out;
     for (const auto& emp : staff) {
-        const Text idKey = InputNormalizer::key(emp->getEmployeeId());
-        const Text nameKey = InputNormalizer::key(emp->getFullName());
-        const Text typeKey = InputNormalizer::key(emp->getTypeName());
-
-        bool matched = false;
-        if (mode == "id" || mode == "ma" || mode == "code") {
-            matched = (idKey.find(query) != Text::npos);
-        } else if (mode == "name" || mode == "ten" || mode == "hoten") {
-            matched = (nameKey.find(query) != Text::npos);
-        } else if (mode == "type" || mode == "loai") {
-            matched = (typeKey.find(query) != Text::npos);
-        } else {
-            matched = (idKey.find(query) != Text::npos) ||
-                      (nameKey.find(query) != Text::npos) ||
-                      (typeKey.find(query) != Text::npos);
-        }
+        const bool matched =
+            ((byId || all) && emp->getEmployeeId() == code) ||
+            ((byName || all) && InputNormalizer::key(emp->getFullName()).find(query) != Text::npos) ||
+            ((byType || all) && InputNormalizer::key(emp->getTypeName()) == typeKey);
         if (matched) {
             out.push_back(emp->getEmployeeId());
         }
@@ -188,18 +174,7 @@ void EmployeeManager::edit(
         target->validateSalaryInfo(*cfg);
     }
 
-    for (const auto& other : staff) {
-        if (other->getEmployeeId() == id || !other->isActive()) {
-            continue;
-        }
-        if (other->getCitizenId() == cid) {
-            throw ValidationException("CC5", "CCCD này đã thuộc về một nhân viên khác.");
-        }
-        if (other->getPhoneNumber() == phone) {
-            throw ValidationException("DT6", "Số điện thoại này đã có nhân viên khác dùng.");
-        }
-    }
-
+    checkUnique(id, cid, phone, target->isActive(), target);
     target->updatePersonalInfo(name, cid, phone);
     if (cfg != nullptr) {
         target->updateSalaryInfo(*cfg);
@@ -209,6 +184,9 @@ void EmployeeManager::edit(
 void EmployeeManager::removeOrResign(const Text& id, bool hasHistory) {
     for (auto it = staff.begin(); it != staff.end(); ++it) {
         if ((*it)->getEmployeeId() == id) {
+            if (!(*it)->isActive()) {
+                throw ValidationException("MA5", "Không thể xóa hồ sơ đã nghỉ việc.");
+            }
             if (hasHistory) {
                 (*it)->markAsResigned();
             } else {
@@ -246,8 +224,8 @@ void EmployeeManager::restore(const Image& image) {
     const auto it = image.find("employee");
     if (it != image.end()) {
         for (const auto& row : it->second) {
-            if (row.size() < 10) {
-                throw ValidationException("E_STORAGE_ROW", "Dữ liệu bảng employee không đủ cột.");
+            if (row.size() != 10) {
+                throw ValidationException("E_STORAGE_ROW", "Dữ liệu bảng employee phải có đúng 10 cột.");
             }
             const Text& id = row[0];
             const Text& fullName = row[1];
@@ -258,36 +236,24 @@ void EmployeeManager::restore(const Image& image) {
 
             SalaryUpdateInput cfg;
             if (!row[6].empty()) {
-                cfg.baseSalary = parseRowMoney(row[6]);
+                cfg.baseSalary = parseRowNumber<Money>(row[6]);
                 cfg.hasBaseSalary = true;
             }
             if (!row[7].empty()) {
-                cfg.allowance = parseRowMoney(row[7]);
+                cfg.allowance = parseRowNumber<Money>(row[7]);
                 cfg.hasAllowance = true;
             }
             if (!row[8].empty()) {
-                cfg.hourlyRate = parseRowMoney(row[8]);
+                cfg.hourlyRate = parseRowNumber<Money>(row[8]);
                 cfg.hasHourlyRate = true;
             }
             if (!row[9].empty()) {
-                cfg.commissionRate = parseRowDouble(row[9]);
+                cfg.commissionRate = parseRowNumber<double>(row[9]);
                 cfg.hasCommissionRate = true;
             }
 
             auto emp = makeEmployee(id, fullName, cid, phone, type, cfg, st);
-            for (const auto& existing : temp.staff) {
-                if (existing->getEmployeeId() == emp->getEmployeeId()) {
-                    throw ValidationException("MA3", "Dữ liệu khôi phục bị trùng mã nhân viên.");
-                }
-                if (emp->isActive() && existing->isActive()) {
-                    if (existing->getCitizenId() == emp->getCitizenId()) {
-                        throw ValidationException("CC5", "Dữ liệu khôi phục bị trùng CCCD.");
-                    }
-                    if (existing->getPhoneNumber() == emp->getPhoneNumber()) {
-                        throw ValidationException("DT6", "Dữ liệu khôi phục bị trùng số điện thoại.");
-                    }
-                }
-            }
+            temp.checkUnique(id, cid, phone, emp->isActive());
             temp.staff.push_back(std::move(emp));
         }
     }

@@ -59,3 +59,23 @@
 - Viết bộ kiểm thử `tests/employee/test_d3_05_06.cpp` chạy trực tiếp với mã nguồn thật trên `main` (`ValidationException`, `CalendarUtils`, `WorkDate`, `PayPeriod`, `SalaryInput`, `Employee`, `PartTimeEmployee`, `SalesEmployee`), không dùng mock.
 - Lệnh đã chạy (Windows, g++ 16.2.0 C++17): `g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src\common\ValidationException.cpp src\common\InputNormalizer.cpp src\attendance\CalendarUtils.cpp src\attendance\WorkDate.cpp src\attendance\PayPeriod.cpp src\payroll\SalaryInput.cpp src\employee\Employee.cpp src\employee\FullTimeEmployee.cpp src\employee\PartTimeEmployee.cpp src\employee\SalesEmployee.cpp src\employee\EmployeeManager.cpp tests\employee\test_d3_05_06.cpp -o build\test_d3_05_06.exe; if ($LASTEXITCODE -eq 0) { .\build\test_d3_05_06.exe }`. Kết quả: 0 lỗi, 0 cảnh báo, PASS 100% (`InputNormalizer`, `FullTimeEmployee F01-F08/E08`, `EmployeeManager CRUD + MR1 + restore safety`). Kết quả chi tiết ghi trong `results/minhluan.csv`.
 - Phần chưa kiểm tra: `build.ps1` toàn hệ thống, `HRPaySystem` (`D3-10`) và `SQLiteDataStore` thật (`D3-08`) sẽ ghép ở nhánh `D3-10` sau khi nhóm hoàn tất các mô-đun còn lại.
+
+## 2026-12-30 — Review D3-05 và D3-06 tại 84ec038
+
+- Đối chiếu D1-07, D2-01 BR-04, D2-02/03 v2, hướng dẫn D2 C07/C15, F01–08, E01–08 và phân công D3 của Minh Luân. Giữ nguyên mã sản phẩm. Biên dịch riêng hai tệp kiểm thử rồi chạy sau khi từng lệnh thành công.
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/common/InputNormalizer.cpp src/attendance/CalendarUtils.cpp src/attendance/WorkDate.cpp src/attendance/PayPeriod.cpp src/payroll/SalaryInput.cpp src/employee/Employee.cpp src/employee/FullTimeEmployee.cpp src/employee/PartTimeEmployee.cpp src/employee/SalesEmployee.cpp src/employee/EmployeeManager.cpp tests/employee/test_d3_05_06.cpp -o build/review56.exe
+if ($LASTEXITCODE -eq 0) { .\build\review56.exe }
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/common/ValidationException.cpp src/common/InputNormalizer.cpp src/attendance/CalendarUtils.cpp src/attendance/WorkDate.cpp src/attendance/PayPeriod.cpp src/payroll/SalaryInput.cpp src/employee/Employee.cpp src/employee/FullTimeEmployee.cpp src/employee/PartTimeEmployee.cpp src/employee/SalesEmployee.cpp src/employee/EmployeeManager.cpp tests/employee/review_d3_05_06.cpp -o build/edges56.exe
+if ($LASTEXITCODE -eq 0) { .\build\edges56.exe }
+```
+
+- Bộ gốc đạt 3 nhóm. Bộ bổ sung đạt 3/11 (E01, E03, E05). Sai E04 khi thêm, sửa, nạp ảnh có người khác CCCD dùng số của người đã nghỉ. MR1 khớp một phần mã. Tỷ lệ hoa hồng 4.999999999999 thành 5 khi dump/restore. Ba kiểm tra độ chặt định dạng thất bại vì nhận 8% cho giờ, 5h cho hoa hồng và 0x10 cho giờ.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` lỗi liên kết 11 hàm, gồm ConsoleMenu::employees() của D3-06. Thiếu EmployeeMenu.cpp. Chưa chạy hrpay.exe, các màn hình 1.1–1.3 hoặc SQLite. `bash tests/run-huy.sh` đạt 70 ca, test_parttime và test_menu dừng do tên mẫu có dấu. Thử riêng bản sao D3-04 từ main b6b3c87 trong build/compare56-84ec038 bằng git archive và g++ ghép với các .o của build/huy trừ HRPaySystem.o và PartTimeEmployee.o. Part-time 26/26, tích hợp 2/2, menu giả 13/13. Không thay đổi nhánh. git merge-tree dự báo xung đột AI-log.md.
+
+## 2026-12-30 — Cập nhật D3-05 và D3-06 sau review
+
+- Kiểm tra duy nhất theo CCCD và số điện thoại dùng chung cho thêm, sửa và nạp, kể cả thứ tự ngược. So mã chính xác, hạn chế khớp loại, bảo toàn độ chính xác hoa hồng, kiểm tra định dạng thập phân và đơn vị. Thêm EmployeeMenu 1.1–1.3 gọi HRPaySystem. Giữ quy tắc tên không dấu của D3-01, cho tìm tên có dấu. Không đổi công thức lương.
+- Windows C++17, `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1` đạt 3 nhóm gốc và 20/20 kiểm tra bổ sung bằng lớp thật. 14/14 ca menu nhân viên và 13/13 ca điều hướng, chấm công đạt với HRPaySystem giả. Thêm `-Menu` đã thử tạo nhân viên Full-time, xem danh sách, quay lại và thoát. MSYS2 `bash tests/run-huy.sh` đạt 112/112, có trùng các ca UI. Đã ghi kết quả bổ sung vào results/minhluan.csv.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` chưa liên kết được. Hàm ConsoleMenu::employees đã có, menu mới gọi thêm 5 hàm chưa có ở D3-10. Còn 14 hàm HRPaySystem và ConsoleMenu::payroll của D3-09. Không chạy hrpay.exe. Cần kiểm thử SQLite, lịch sử doanh số và bảng lương với bản ghép. Chưa tích hợp các commit D3-04 từ main.

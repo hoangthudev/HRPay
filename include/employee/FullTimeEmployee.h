@@ -1,9 +1,10 @@
-#pragma once
+#ifndef HRPAY_EMPLOYEE_FULL_TIME_EMPLOYEE_H
+#define HRPAY_EMPLOYEE_FULL_TIME_EMPLOYEE_H
 
 // D3-05 • Minh Luân
 // Tính lương nhân viên toàn thời gian theo mức lương cơ bản và phụ cấp.
 
-#include "Employee.h"
+#include "employee/Employee.h"
 
 namespace hr {
 
@@ -27,3 +28,5 @@ public:
 };
 
 } // namespace hr
+
+#endif

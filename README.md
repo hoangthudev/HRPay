@@ -179,7 +179,7 @@ if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 
 Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integration/` chứa kiểm thử tích hợp, `doubles/` chứa các lớp thay thế và `data/` dành cho dữ liệu thử.
 
-`database/` và `libs/` dành cho cấu trúc cơ sở dữ liệu và thư viện ngoài. Chỉ chia sẻ dữ liệu giả trong `data/samples/`. Git bỏ qua dữ liệu riêng trong `data/local/`, kết quả biên dịch trong `build/` và tệp xuất trong `exports/`.
+Chỉ chia sẻ dữ liệu giả trong `data/samples/`. Git bỏ qua dữ liệu riêng trong `data/local/`, kết quả biên dịch trong `build/` và tệp xuất trong `exports/`. Các kết quả kiểm thử cũ từ `results/` nằm trong [kho lưu trữ D4](docs/D4-testing/archive/).
 
 ## Tài liệu
 

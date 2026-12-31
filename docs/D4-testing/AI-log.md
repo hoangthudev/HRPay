@@ -58,3 +58,13 @@
 - Đã xóa 188 tệp .exe và .o cũ, 10 tệp .gitkeep và 4 thư mục rỗng. data/samples/.gitkeep đã bị xóa trước lượt dọn. Giữ build/hrpay.exe và HRPay-D3-12.zip. Nén 735 tệp khác vào build/archive-before-cleanup.zip, so SHA-256 với từng bản gốc trước khi dọn. ZIP này chỉ lưu cục bộ.
 - Chuyển ba tệp results/ sang docs/D4-testing/archive/, dùng git hash-object đối chiếu với git ls-files -s results, cả ba khớp. Cập nhật README.
 - Chạy lại `@('0','Y') | .\build\hrpay.exe --line` sau khi dọn, vào menu và thoát mã 0. git diff --check đạt. Không sửa mã nguồn, chưa thử lại TUI hay toàn bộ kiểm thử.
+
+## 31/12/2026 — Bổ sung dữ liệu trình bày
+
+- Bổ sung vào `data/local/hrpay.db` 36 hồ sơ giả thuộc ba loại nhân viên, 2.056 dòng chấm công (kể cả xóa mềm), 28 mục doanh số và 97 kết quả trong ba bảng lương từ 10/2026 đến 12/2026. Có hồ sơ đã nghỉ, hồ sơ chưa chấm công và doanh số bằng 0. Tệp ban đầu chưa có bản ghi. Bản sao lưu nằm tại `build/hrpay-before-demo-36-20261231-171255.db`.
+- Dựng ứng dụng bằng `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` thành công. Công cụ dùng một lần trong `build/` tạo dữ liệu bằng EmployeeManager, AttendanceManager và PayrollManager. Đã thử trên bản sao, ghi qua giao dịch SQLite và nạp lại bằng HRPaySystem. Cả ba bảng tháng đều còn hiệu lực. Dùng SQLite trên đĩa và lớp thật.
+- Chạy `@('3','3.3','12/2026','0','0','Y') | .\build\hrpay.exe --line` từ gốc dự án. Menu hiển thị 31 kết quả, tổng 262.299.778 đồng. Xuất CSV bằng HRPaySystem trong `build/demo-data-check/` và đối chiếu cùng số dòng, tổng quỹ và cờ cần tính lại bằng 0. Chưa thử TUI tương tác. Mã nguồn ứng dụng không thay đổi.
+
+## 31/12/2026 — Dọn tệp cục bộ
+
+- Dùng git hash-object đối chiếu ba bản SQLite trong build với dữ liệu và bản sao lưu trong data/local. Dùng Remove-Item xóa 11 tệp gồm các bản trùng, tệp chạy, công cụ demo dùng một lần và kết quả kiểm tra. Giữ seed_local.cpp vì chưa xác nhận được nguồn thay thế. Chỉ dọn tệp, không chạy lại kiểm thử.

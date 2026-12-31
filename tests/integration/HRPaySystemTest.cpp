@@ -1,3 +1,4 @@
+#include <functional>
 #include "HRPaySystem.h"
 #include "ui/ConsoleMenu.h"
 
@@ -28,8 +29,7 @@ void check(Text id, Text task, Text input, Text expected, Text actual) {
     std::cout << id << (ok ? " PASS " : " FAIL ") << actual << '\n';
 }
 
-template<class Action>
-Text error(Action action) {
+Text error(const std::function<void()>& action) {
     try { action(); }
     catch (const ValidationException& e) { return e.getErrorCode(); }
 

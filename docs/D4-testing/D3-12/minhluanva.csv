@@ -1,0 +1,4 @@
+ID,Đầu vào,Mong đợi,Thực tế,Trạng thái,Commit nền,Commit D3-12,Người review
+D3-05 F02,216 giờ,9000000,9000000,Đạt,cc58d7c,Chưa commit,Chưa xác nhận
+D3-06 E01,Trùng mã,MA3,MA3,Đạt,cc58d7c,Chưa commit,Chưa xác nhận
+M02,Employee NV001,8333333,8333333,Đạt,cc58d7c,Chưa commit,Chưa xác nhận

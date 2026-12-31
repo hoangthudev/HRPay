@@ -1,3 +1,4 @@
+#include <functional>
 #include "employee/Employee.h"
 
 #ifdef _WIN32
@@ -48,8 +49,7 @@ Text profile(const Employee& e) {
 }
 
 // [x] D3-01 observe chạy một thao tác và chuyển ngoại lệ thành kết quả để các ca sau vẫn chạy.
-template<class Action>
-Text observe(Action action) {
+Text observe(const std::function<Text()>& action) {
     try {
         return action();
     } catch (const ValidationException& error) {
@@ -95,9 +95,8 @@ public:
     }
 
     // [x] D3-01 check so sánh kết quả với kỳ vọng, đếm lỗi và in PASS hoặc FAIL cho từng ca.
-    template<class Action>
     void check(const Text& id, const Text& feature, const Text& input,
-               const Text& expected, Action action) {
+               const Text& expected, const std::function<Text()>& action) {
         const Text actual = observe(action);
         ++total;
         if (actual != expected) ++failed;

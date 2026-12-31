@@ -45,9 +45,18 @@ EmploymentStatus textToStatus(const Text& s) {
 }
 
 // Dữ liệu lưu trữ không phụ thuộc dấu thập phân theo vùng của máy.
-template <typename Number>
-Number parseRowNumber(const Text& text) {
-    Number value{};
+Money parseMoney(const Text& text) {
+    Money value{};
+    const char* end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end) {
+        throw ValidationException("E_STORAGE_ROW", "Giá trị số trong bảng employee không hợp lệ.");
+    }
+    return value;
+}
+
+double parseRate(const Text& text) {
+    double value{};
     const char* end = text.data() + text.size();
     const auto parsed = std::from_chars(text.data(), end, value);
     if (parsed.ec != std::errc{} || parsed.ptr != end) {
@@ -236,19 +245,19 @@ void EmployeeManager::restore(const Image& image) {
 
             SalaryUpdateInput cfg;
             if (!row[6].empty()) {
-                cfg.baseSalary = parseRowNumber<Money>(row[6]);
+                cfg.baseSalary = parseMoney(row[6]);
                 cfg.hasBaseSalary = true;
             }
             if (!row[7].empty()) {
-                cfg.allowance = parseRowNumber<Money>(row[7]);
+                cfg.allowance = parseMoney(row[7]);
                 cfg.hasAllowance = true;
             }
             if (!row[8].empty()) {
-                cfg.hourlyRate = parseRowNumber<Money>(row[8]);
+                cfg.hourlyRate = parseMoney(row[8]);
                 cfg.hasHourlyRate = true;
             }
             if (!row[9].empty()) {
-                cfg.commissionRate = parseRowNumber<double>(row[9]);
+                cfg.commissionRate = parseRate(row[9]);
                 cfg.hasCommissionRate = true;
             }
 

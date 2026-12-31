@@ -1,0 +1,4 @@
+ID,Đầu vào,Mong đợi,Thực tế,Trạng thái,Commit nền,Commit D3-12,Người review
+D3-03 S01,200 giờ Sales,10500000,10500000,Đạt,cc58d7c,Chưa commit,Chưa xác nhận
+D3-03 S02,88 giờ thiếu doanh số,DS1,DS1,Đạt,cc58d7c,Chưa commit,Chưa xác nhận
+M02,Employee NV003,10500000,10500000,Đạt,cc58d7c,Chưa commit,Chưa xác nhận

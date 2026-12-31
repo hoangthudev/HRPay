@@ -207,10 +207,8 @@ void SQLiteDataStore::close() {
     }
 }
 
-Image SQLiteDataStore::load() const {
-    auto* handle = connection();
-    Transaction tx(handle, false);
-    checkVersion(handle);
+namespace {
+Image readImage(sqlite3* handle) {
     Image image;
     Statement groups(handle, "SELECT name FROM hrpay_groups");
     while (groups.next()) {
@@ -231,16 +229,37 @@ Image SQLiteDataStore::load() const {
             target->second.push_back(std::move(row));
         }
     }
+    return image;
+}
+} // namespace
+
+Image SQLiteDataStore::load() const {
+    auto* handle = connection();
+    Transaction tx(handle, false);
+    checkVersion(handle);
+    auto image = readImage(handle);
     tx.commit();
     return image;
 }
 
 void SQLiteDataStore::save(const Image& image) {
+    write(image, nullptr);
+}
+
+void SQLiteDataStore::saveIfUnchanged(const Image& image, const Image& expected) {
+    write(image, &expected);
+}
+
+void SQLiteDataStore::write(const Image& image, const Image* expected) {
     for (const auto& entry : image)
         if (!known(entry.first)) fail("Image chứa nhóm dữ liệu chưa được hỗ trợ.");
     auto* handle = connection();
     Transaction tx(handle, true);
     checkVersion(handle);
+    if (expected && readImage(handle) != *expected) {
+        throw ValidationException("E_CONFLICT",
+            "Dữ liệu đã thay đổi ở phiên khác. Hãy mở lại HRPay trước khi sửa tiếp.");
+    }
     for (auto it = std::rbegin(tables); it != std::rend(tables); ++it)
         execute(handle, "DELETE FROM " + it->name);
     execute(handle, "DELETE FROM hrpay_groups");

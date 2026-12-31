@@ -23,3 +23,11 @@
 - Lương = (lương cơ bản + phụ cấp) × min(1, giờ thực tế / giờ chuẩn tháng). Giờ chuẩn bằng 8 × số ngày khác Chủ nhật. Mã tính đã đúng, giữ nguyên. Đồng bộ README, D2-01 đến D2-03, tài liệu D3-02, D3-05 và D3-09. Đã kiểm tra bố cục tám tệp Word.
 - Chạy lại `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1` thành công. F04 cùng 192 giờ ở tháng 2 và tháng 12/2026 cho 9.000.000 và 8.000.000 đồng. Phần kiểm tra công thức dùng lớp thật, phần menu dùng hệ thống trong bộ nhớ.
 - Chạy lại `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d309.ps1` đạt 33/33 trên SQLite thử. B03 cùng 8 giờ được 90.000 và 80.000 đồng. F04 và B03 thay ca cũ, không cộng thêm số ca. Không kiểm tra lại các bộ không liên quan.
+
+## 31/12/2026 — D3-10, kết nối toàn bộ nghiệp vụ
+
+- Đối chiếu README, D2-01 đến D2-03 và tài liệu D3-08, D3-09. Không có D1 trong thư mục làm việc. Giữ công thức lương đã chốt. HRPaySystem dùng chung update cho các lệnh ghi, kiểm tra bảng tháng với nguồn khi nạp và đối chiếu dữ liệu trong giao dịch ghi để chặn phiên cũ ghi đè.
+- Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` thành công, sau đó chạy hrpay.exe hai lần trong thư mục riêng thuộc build/d310. Tạo Sales, ghi công, lập bảng, mở lại, xem và xuất CSV cùng tổng 7.050.000 đồng.
+- Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d310.ps1` hai lần đều đạt 34/34. Chỉ tính 34 ca. Dùng các lớp thật, dữ liệu giả, SQLite trên đĩa, hai phiên, khóa ghi, trigger gây lỗi và nhập menu mô phỏng. Đã kiểm tra bảng sáu cột và bố cục báo cáo 2 trang, review 3 trang trong D3-10.
+- Chạy lại với cùng tham số PowerShell trên tests/run-d30506.ps1, tests/run-d307.ps1 (menu dùng hệ thống thay thế trong bộ nhớ), tests/run-d308.ps1 (42/42), tests/run-d309.ps1 (33/33). Biên dịch SalesInputTest theo README với đầu ra build/d310/input.exe, đạt 16/16 với SalesInputDoubles. Không cộng dồn các bộ thử.
+- Đã chạy git diff --check và git status --short. Chưa đo thời gian so sánh toàn bộ Image với tệp lớn, chưa thử mất điện, tải ghi nhiều tiến trình liên tục hoặc hệ điều hành khác. Khi có E_CONFLICT cần nạp lại, chưa hỗ trợ tự gộp thay đổi.

@@ -1,16 +1,21 @@
 #include "HRPaySystem.h"
 
-hr::HRPaySystem::HRPaySystem(const Text& path) : store(path) {}
+#include <type_traits>
+
 namespace hr {
 
+HRPaySystem::HRPaySystem(const Text& path) : store(path) {}
+
 void HRPaySystem::load() {
-    const Image image = store.load();
+    Image image = store.load();
     EmployeeManager e;
     AttendanceManager a;
     PayrollManager p;
     e.restore(image);
     a.restore(image, e);
     p.restore(image, e);
+    p.validateSheets(e, a);
+    baseline.swap(image);
     people.swap(e);
     time.swap(a);
     pay.swap(p);
@@ -19,9 +24,7 @@ void HRPaySystem::load() {
 void HRPaySystem::close() { store.close(); }
 
 void HRPaySystem::stage(EmployeeManager& e, AttendanceManager& a, PayrollManager& p) const {
-    Image image;
-    people.dump(image);
-    e.restore(image);
+    e.restore(baseline);
     a = time;
     p = pay;
 }
@@ -31,20 +34,27 @@ void HRPaySystem::commit(EmployeeManager& e, AttendanceManager& a, PayrollManage
     e.dump(image);
     a.dump(image);
     p.dump(image);
-    store.save(image);
+    store.saveIfUnchanged(image, baseline);
+    baseline.swap(image);
     people.swap(e);
     time.swap(a);
     pay.swap(p);
 }
 
 template<class Change>
-void HRPaySystem::update(Change change) {
+auto HRPaySystem::update(Change change) {
     EmployeeManager e;
     AttendanceManager a;
     PayrollManager p;
     stage(e, a, p);
-    change(e, a, p);
-    commit(e, a, p);
+    if constexpr (std::is_void_v<decltype(change(e, a, p))>) {
+        change(e, a, p);
+        commit(e, a, p);
+    } else {
+        auto result = change(e, a, p);
+        commit(e, a, p);
+        return result;
+    }
 }
 
 void HRPaySystem::add(const Text& id, const Text& name, const Text& cid,
@@ -107,13 +117,9 @@ Ids HRPaySystem::requiredSales(const PayPeriod& p, const Text& id) const {
 Sales HRPaySystem::savedSales(const PayPeriod& p) const { return pay.savedSales(p); }
 
 PayrollRecord HRPaySystem::runOne(const PayPeriod& period, const Text& id, const Sales& sales) {
-    EmployeeManager e;
-    AttendanceManager a;
-    PayrollManager p;
-    stage(e, a, p);
-    auto result = p.runOne(e, a, period, id, sales);
-    commit(e, a, p);
-    return result;
+    return update([&](auto& e, auto& a, auto& p) {
+        return p.runOne(e, a, period, id, sales);
+    });
 }
 
 void HRPaySystem::runMonth(const PayPeriod& period, const Sales& sales) {

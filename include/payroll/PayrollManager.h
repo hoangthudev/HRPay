@@ -59,6 +59,8 @@ public:
 
     // Nạp vào bản tạm, kiểm tra liên kết trước khi dùng.
     void restore(const Image& image, const EmployeeManager& employees);
+    // Bảng không có cảnh báo phải khớp với nguồn công và cấu hình lương.
+    void validateSheets(const EmployeeManager& employees, const AttendanceManager& attendance) const;
     void swap(PayrollManager& other) noexcept;
 };
 

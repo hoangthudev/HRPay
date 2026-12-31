@@ -39,7 +39,7 @@ Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1
 - **1.1** tạo hồ sơ. Chọn loại trước khi nhập các trường lương. Họ tên cần ít nhất hai từ, chỉ có chữ A–Z, a–z và dấu cách. Ví dụ `Do My An` hợp lệ, `Đỗ Mỹ An` bị `Employee` từ chối với mã `HT3`.
 - **1.2** liệt kê theo mã, kèm loại, trạng thái, cấu hình lương và số lượng.
 - **1.3** tìm chính xác mã, tìm một phần tên có hoặc không dấu, hoặc tìm theo loại. Chọn một mã trong kết quả. Nhấn `S` để sửa, Enter để giữ trường cũ, `H` để hủy khi nhập.
-- Nhấn `X` rồi xác nhận bằng `Y` để xóa hoặc chuyển nghỉ việc. Bản thử chỉ xét lịch sử công, kể cả dòng đã xóa mềm. Nếu từng có công, hồ sơ được giữ ở trạng thái đã nghỉ.
+- Nhấn `X` rồi xác nhận bằng `Y` để xóa hoặc chuyển nghỉ việc. Ứng dụng giữ hồ sơ ở trạng thái đã nghỉ nếu từng có công (kể cả công đã xóa mềm), doanh số hoặc kết quả lương. Khi tái tuyển, tạo mã mới để tách lịch sử.
 
 ## Kiểm thử D3-01
 
@@ -108,6 +108,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d308.ps1
 - `SQLiteDataStore::save()` thay **toàn bộ** dữ liệu bằng một `Image` trong một giao dịch. Gom đủ các nhóm `employee`, `work`, `sales`, `month_sheet` và `result` trước khi lưu. Nhóm bị bỏ qua sẽ mất dữ liệu cũ nếu giao dịch thành công.
 - `load()` đọc các nhóm trong cùng một giao dịch. HRPaySystem khôi phục nhân viên, công và lương vào các bộ quản lý tạm, rồi đổi dữ liệu đang dùng sau khi mọi bước thành công.
 
+## D3-10 — Kết nối toàn bộ nghiệp vụ
+
+[HRPaySystem](src/HRPaySystem.cpp) nạp hồ sơ trước, sau đó nạp công và lương. Mỗi lần sửa, hệ thống kiểm tra trên bản tạm, ghi đủ năm nhóm trong một giao dịch SQLite rồi mới thay dữ liệu trong bộ nhớ. Bảng tháng chưa có cảnh báo phải khớp với giờ công và cấu hình lương. Bảng đã cảnh báo giữ nguyên thông tin của lần lập gần nhất.
+
+- Nếu gặp `E_CONFLICT`, một phiên khác đã thay đổi dữ liệu. Mở lại HRPay, kiểm tra thay đổi mới nhất rồi nhập lại thao tác cần thiết. Chương trình không tự gộp hai phiên.
+- Nếu gặp `E_STORAGE`, kiểm tra đường dẫn và kết nối đang giữ khóa. Khi nạp lỗi, giữ tệp gốc để kiểm tra và dùng bản sao lưu hợp lệ nếu cần phục hồi.
+
+Chạy kiểm thử tích hợp từ thư mục gốc bằng PowerShell.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d310.ps1
+```
+
+[Bộ thử D3-10](tests/integration/HRPaySystemTest.cpp) dùng các lớp thật, tạo SQLite và CSV riêng cho mỗi lần chạy dưới `build/d310/`. Xem bảng sáu cột tại `build/d310/results.md`. Các ca dùng chung dữ liệu theo thứ tự trong từng kịch bản.
+
 ## Biên dịch toàn ứng dụng
 
 ```powershell
@@ -149,6 +164,7 @@ Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integr
 | D3-07 | Chấm công và menu 2 | [Bảng test](docs/D4-testing/D3-07/D3-07-Test.md) | [Báo cáo](docs/D4-testing/D3-07/D3-07-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-07/D3-07-Review.docx) |
 | D3-08 | Bản ghi lương và lưu trữ SQLite | [Bảng test](docs/D4-testing/D3-08/D3-08-Test.md) | [Báo cáo](docs/D4-testing/D3-08/D3-08-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-08/D3-08-Review.docx) |
 | D3-09 | Tính lương và xuất CSV | [Bảng test](docs/D4-testing/D3-09/D3-09-Test.md) | [Báo cáo](docs/D4-testing/D3-09/D3-09-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-09/D3-09-Review.docx) |
+| D3-10 | Kết nối toàn bộ nghiệp vụ | [Bảng test](docs/D4-testing/D3-10/D3-10-Test.md) | [Báo cáo](docs/D4-testing/D3-10/D3-10-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-10/D3-10-Review.docx) |
 
 [Hướng dẫn demo D5](docs/D5-demo/README.md) mô tả mốc D3-01. Dùng [hướng dẫn chạy trên Windows](#chạy-trên-windows) ở đầu trang cho menu hiện tại.
 

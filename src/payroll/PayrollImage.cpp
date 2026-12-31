@@ -137,4 +137,26 @@ void PayrollManager::restore(const Image& image, const EmployeeManager& employee
     swap(next);
 }
 
+void PayrollManager::validateSheets(const EmployeeManager& employees,
+                                     const AttendanceManager& attendance) const {
+    const auto ids = employees.list();
+    for (const auto& [key, rows] : months) {
+        if (dirty.at(key)) continue; // Bảng cũ được phép khác nguồn hiện tại.
+        const auto& period = rows.front().getPeriod();
+        auto row = rows.begin();
+        for (const auto& id : ids) {
+            const auto hours = attendance.total(id, period);
+            if (hours == 0) continue;
+            require(row != rows.end() && row->employee() == id &&
+                    row->getInput().getTotalHours() == hours);
+            const auto saved = row->getSalaryInfo();
+            const auto current = employees.get(id).getSalaryInfo();
+            require(saved.baseSalary == current.baseSalary && saved.allowance == current.allowance &&
+                    saved.hourlyRate == current.hourlyRate && saved.commissionRate == current.commissionRate);
+            ++row;
+        }
+        require(row == rows.end());
+    }
+}
+
 } // namespace hr

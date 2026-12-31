@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HRPAY_SYSTEM_H
+#define HRPAY_SYSTEM_H
 
 // D3-10 • Minh Luân
 // Điều phối các lớp quản lý, lưu trữ và xuất báo cáo. Chỉ đổi dữ liệu sau khi lưu thành công.
@@ -16,9 +17,11 @@ private:
     PayrollManager pay;
     SQLiteDataStore store;
     PayrollCsvExporter csv;
+    // Ảnh SQLite của lần nạp hoặc ghi thành công gần nhất.
+    Image baseline;
 
     template<class Change>
-    void update(Change change);
+    auto update(Change change);
 
     // Tạo bản tạm để thay đổi dữ liệu.
     void stage(
@@ -82,3 +85,5 @@ public:
 };
 
 } // namespace hr
+
+#endif

@@ -13,6 +13,7 @@ private:
     Text databasePath;
     mutable sqlite3* db = nullptr;
     sqlite3* connection() const;
+    void write(const Image& image, const Image* expected);
 
 public:
     explicit SQLiteDataStore(const Text& path);
@@ -23,6 +24,8 @@ public:
     Image load() const;
     // Thay toàn bộ dữ liệu bằng một Image đầy đủ trong một giao dịch.
     void save(const Image& image);
+    // Đối chiếu và ghi trong cùng giao dịch để tránh ghi đè phiên khác.
+    void saveIfUnchanged(const Image& image, const Image& expected);
     void close();
 };
 

@@ -1,15 +1,17 @@
-#pragma once
+#ifndef HRPAY_PAYROLL_PAYROLL_MANAGER_H
+#define HRPAY_PAYROLL_PAYROLL_MANAGER_H
 
 // D3-09 • Leader
 // Tính lương qua Employee. Bỏ qua người không có giờ, làm tròn từng người trước khi cộng.
 
-#include "../attendance/AttendanceManager.h"
-#include "PayrollRecord.h"
+#include "attendance/AttendanceManager.h"
+#include "payroll/PayrollRecord.h"
 
 namespace hr {
 
 class PayrollManager {
 private:
+    static constexpr const char* rule = "CAL1";
     std::map<Text, Sheet> individual, months;
     std::map<Text, Sales> revenue;
     std::map<Text, bool> dirty;
@@ -61,3 +63,4 @@ public:
 };
 
 } // namespace hr
+#endif

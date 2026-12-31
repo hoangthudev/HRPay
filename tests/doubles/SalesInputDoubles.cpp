@@ -10,6 +10,8 @@
 
 namespace hr {
 
+HRPaySystem::HRPaySystem(const Text& path) : store(path) {}
+
 namespace test_doubles {
 
 SalesInputHarness& salesInputHarness() {

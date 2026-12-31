@@ -11,6 +11,8 @@
 
 namespace hr {
 
+void HRPaySystem::load() {}
+
 HRPaySystem::HRPaySystem(const Text& path) : store(path) {
     SalaryUpdateInput cfg;
     cfg.hourlyRate = 35000;

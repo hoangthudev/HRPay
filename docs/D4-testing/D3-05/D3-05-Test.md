@@ -6,7 +6,7 @@ IN01–IN33 và 13 dòng Full-time tương ứng với từng assert hoặc expe
 
 Bộ thử chính báo PASS theo nhóm. Cột thực tế diễn giải giá trị hoặc mã lỗi mà từng phép so sánh đã xác nhận. Kỳ vọng lấy từ bộ thử hiện tại. Các kiểm tra EmployeeManager và menu thuộc phần khác.
 
-> F04 với 176 giờ cho 7.333.333 đồng theo mã hiện tại. D2-01 và D2-03 dùng 176 giờ cố định và trả đủ phụ cấp khi có công, nên cùng dữ liệu cho 9.000.000 đồng. Cần thống nhất công thức trước khi nghiệm thu.
+> F04 kiểm tra cùng 192 giờ làm ở hai kỳ. Tỷ lệ tính trên cả lương cơ bản và phụ cấp, tối đa bằng 1.
 
 ## 01   Mã nhân viên và họ tên
 
@@ -101,7 +101,7 @@ Kỳ 12/2026 có 216 giờ chuẩn theo PayPeriod. Lương cơ bản (LCB) 8.000
 | F01 | Dưới giờ chuẩn | 200 giờ | 8.333.333 | 8.333.333 | PASS |
 | F02 | Đủ giờ chuẩn | 216 giờ | 9.000.000 | 9.000.000 | PASS |
 | F03 | Vượt giờ chuẩn | 224 giờ | 9.000.000 | 9.000.000 | PASS |
-| F04 | Mốc 176 giờ trong D2 | 176 giờ | 7.333.333 | 7.333.333 | PASS |
+| F04 | Giờ chuẩn theo tháng | 192 giờ làm ở 02/2026 và 12/2026 | 9.000.000 và 8.000.000 | 9.000.000 và 8.000.000 | PASS |
 
 ## 10   Dữ liệu sai và hồ sơ đã nghỉ
 
@@ -123,4 +123,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1
 
 ## Nhật ký AI · 31/12/2026
 
-Đã chạy bộ chung, đối chiếu 53 phép kiểm tra D3-05, lập báo cáo và review. Giữ nguyên công thức trong mã và ghi nhận khác biệt với D2. Chưa kiểm tra lưu SQLite, làm tròn trong PayrollManager hay bảng lương toàn hệ thống.
+Đã chạy bộ chung, đối chiếu 53 phép kiểm tra D3-05, lập báo cáo và review. Đã cập nhật F04 theo BR-01 và BR-02 mà nhóm xác nhận. Chưa kiểm tra lưu SQLite, làm tròn trong PayrollManager hay bảng lương toàn hệ thống.

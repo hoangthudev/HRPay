@@ -17,6 +17,9 @@ private:
     SQLiteDataStore store;
     PayrollCsvExporter csv;
 
+    template<class Change>
+    void update(Change change);
+
     // Tạo bản tạm để thay đổi dữ liệu.
     void stage(
         EmployeeManager& employees,

@@ -8,3 +8,18 @@
 - Thử ghép riêng mã PayrollManager và PayrollImage từ 9c479a0 trong build/d308/compat với mã D3-08. Lập bảng Sales, tính lại cá nhân với doanh số 0, ghi SQLite rồi nạp lại ba Manager. Image trùng khớp, tổng tháng 10.500.000 đồng, cờ stale bật. Không gộp mã D3-09 vào nhánh này.
 - `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` lỗi liên kết do chưa có ConsoleMenu::payroll và các phương thức HRPaySystem thuộc D3-09, D3-10. Không chạy hrpay.exe cũ. Chưa kiểm tra menu chính lưu tự động, mất điện đột ngột, Linux hoặc macOS.
 - Kiểm tra `git diff --check`, `git status --short` và bố cục hai tệp Word. Không sử dụng dữ liệu nhân viên thật.
+
+## 31/12/2026 — D3-09, quản lý tính lương và xuất báo cáo
+
+- Đối chiếu README, D2-01 đến D2-03, D3-08 và mã nguồn. Không có thư mục D1 trong bản làm việc. Tận dụng phần quản lý lương, menu và CSV của 9c479a0, giữ công thức Full-time hiện hành. Kỳ không có công báo E_PAY_EMPTY và giữ bảng cũ.
+- Ghép 3.1–3.4 với HRPaySystem, khởi động có nạp SQLite, lưu năm nhóm trong giao dịch, khôi phục bản chụp và cảnh báo. Điều chỉnh lớp thay thế cho bộ thử riêng. Bổ sung README, bảng kiểm thử sáu cột, báo cáo và review trong D3-09.
+- Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` thành công. Chạy hrpay.exe hai phiên trong thư mục thử dưới build/d309, tạo hồ sơ giả, ghi 7,5 giờ, lập tháng, khởi động lại, xem và xuất CSV cùng tổng 262.508 đồng. Không dùng dữ liệu riêng.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d309.ps1` đạt 33/33 với lớp thật, SQLite trên đĩa và menu qua luồng nhập xuất mô phỏng. Xem D3-09/D3-09-Test.md. Đã kiểm tra 2 trang báo cáo và 3 trang review bằng Word.
+- Chạy PowerShell với cùng tham số trên tests/employee/run.ps1 (76/76 sau khi cấp quyền ghi kết quả), tests/run-d302.ps1, run-d304.ps1, run-d30506.ps1, run-d307.ps1 và run-d308.ps1 (42/42), đều đạt. Hai lệnh g++ và tệp chạy D3-03 theo README đạt 35/35 và 16/16. D3-03 dùng SalesInputDoubles khi thử giao diện, menu D3-05 đến D3-07 dùng HRPaySystem trong bộ nhớ. Không cộng dồn phép thử chung.
+- Kiểm tra `git diff --check` và `git status --short`. Chưa thử mất điện, nhiều tiến trình ghi đồng thời, Excel, Linux hoặc macOS. Nhóm đã xác nhận BR-01 và BR-02 trong lần cập nhật bên dưới.
+
+### 31/12/2026 — Chốt quy tắc Full-time
+
+- Lương = (lương cơ bản + phụ cấp) × min(1, giờ thực tế / giờ chuẩn tháng). Giờ chuẩn bằng 8 × số ngày khác Chủ nhật. Mã tính đã đúng, giữ nguyên. Đồng bộ README, D2-01 đến D2-03, tài liệu D3-02, D3-05 và D3-09. Đã kiểm tra bố cục tám tệp Word.
+- Chạy lại `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1` thành công. F04 cùng 192 giờ ở tháng 2 và tháng 12/2026 cho 9.000.000 và 8.000.000 đồng. Phần kiểm tra công thức dùng lớp thật, phần menu dùng hệ thống trong bộ nhớ.
+- Chạy lại `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d309.ps1` đạt 33/33 trên SQLite thử. B03 cùng 8 giờ được 90.000 và 80.000 đồng. F04 và B03 thay ca cũ, không cộng thêm số ca. Không kiểm tra lại các bộ không liên quan.

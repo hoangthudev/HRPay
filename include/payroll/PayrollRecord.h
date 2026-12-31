@@ -1,10 +1,11 @@
-#pragma once
+#ifndef HRPAY_PAYROLL_PAYROLL_RECORD_H
+#define HRPAY_PAYROLL_PAYROLL_RECORD_H
 
 // D3-08 • Thiên
 // Giữ thông tin và kết quả tại thời điểm tính, độc lập với thay đổi hồ sơ sau này.
 
-#include "SalaryInput.h"
-#include "SalaryUpdateInput.h"
+#include "payroll/SalaryInput.h"
+#include "payroll/SalaryUpdateInput.h"
 
 namespace hr {
 
@@ -39,3 +40,5 @@ public:
 using Sheet = std::vector<PayrollRecord>;
 
 } // namespace hr
+
+#endif

@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.." || exit 1
 OUT=build/huy
 rm -rf "$OUT" && mkdir -p "$OUT" || exit 1
 FLAGS="-std=c++17 -Wall -Wextra -Wpedantic -Iinclude"
+SQLITE="-lsqlite3"
+case "$(uname -s)" in MINGW*|MSYS*) SQLITE="" ;; esac
 
 compile() { g++ $FLAGS -c "$1" -o "$OUT/$2.o" || { echo "LỖI BIÊN DỊCH: $1"; exit 1; }; }
 
@@ -43,7 +45,7 @@ for name in FullTimeEmployee SalesEmployee; do
 done
 
 if [ "$1" = "menu" ]; then
-    g++ $FLAGS src/main.cpp "$OUT"/*.o -o "$OUT/menu" && "$OUT/menu"
+    g++ $FLAGS src/main.cpp "$OUT"/*.o $SQLITE -o "$OUT/menu" && "$OUT/menu"
     exit
 fi
 
@@ -52,7 +54,7 @@ for test in attendance/test_payperiod attendance/test_workdate attendance/test_c
             employee/test_parttime \
             attendance/test_attendance ui/test_menu ui/test_employee_menu; do
     echo; echo "===== $test ====="
-    g++ $FLAGS "tests/$test.cpp" "$OUT"/*.o -o "$OUT/$(basename "$test")" &&
+    g++ $FLAGS "tests/$test.cpp" "$OUT"/*.o $SQLITE -o "$OUT/$(basename "$test")" &&
         "$OUT/$(basename "$test")" || status=1
 done
 echo

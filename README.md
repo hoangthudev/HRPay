@@ -1,6 +1,6 @@
 # HRPay
 
-HRPay là đồ án C++17 về quản lý nhân viên, chấm công và tính lương theo tháng. Các phần D3-01 đến D3-07 có thể kiểm thử riêng. Để nhập thử nhân viên và chấm công, hãy chạy menu D3-07.
+HRPay là đồ án C++17 về quản lý nhân viên, chấm công và tính lương theo tháng. Các phần D3-01 đến D3-08 có thể kiểm thử riêng. Để nhập thử nhân viên và chấm công, hãy chạy menu D3-07.
 
 ## Chạy trên Windows
 
@@ -80,6 +80,18 @@ if ($LASTEXITCODE) { throw 'SalesInputTest' }
 
 **Full-time còn khác thiết kế D2.** BR-01 và BR-02 dùng mốc 176 giờ, tính cả giờ vượt mức và trả đủ phụ cấp khi có công. Mã hiện tại dùng giờ chuẩn theo lịch, giới hạn tỷ lệ ở 1 và áp dụng tỷ lệ cho cả phụ cấp. Xem ca F04 trong [bảng D3-05](docs/D4-testing/D3-05/D3-05-Test.md) trước khi thay đổi công thức.
 
+## Kiểm thử D3-08
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d308.ps1
+```
+
+[StorageTest.cpp](tests/storage/StorageTest.cpp) tạo tệp SQLite riêng cho mỗi lần chạy trong `build/d308/` và in bảng kết quả vào `build/d308/results.md`. Bộ thử dùng dữ liệu giả, không truy cập `data/local/`. Windows dùng `winsqlite3.dll` từ System32. Trên Linux/macOS cần bộ phát triển SQLite và liên kết `-lsqlite3`.
+
+- `PayrollRecord` giữ thông tin tại thời điểm tính, bao gồm đầu vào, cấu hình, số tiền đã làm tròn và phiên bản quy tắc.
+- `SQLiteDataStore::save()` thay **toàn bộ** dữ liệu bằng một `Image` trong một giao dịch. Gom đủ các nhóm `employee`, `work`, `sales`, `month_sheet` và `result` trước khi lưu. Nhóm bị bỏ qua sẽ mất dữ liệu cũ nếu giao dịch thành công.
+- `load()` đọc các nhóm trong cùng một giao dịch. Khi ghép hệ thống, khôi phục nhân viên trước, sau đó khôi phục công và lương vào các bộ quản lý tạm. Chỉ đổi dữ liệu đang dùng sau khi mọi bước thành công.
+
 ## Biên dịch toàn ứng dụng
 
 ```powershell
@@ -87,7 +99,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 ```
 
-[build.ps1](build.ps1) chỉ biên dịch các tệp `.cpp` trong `src/`. Bản ghép hiện lỗi liên kết vì [HRPaySystem.cpp](src/HRPaySystem.cpp) mới có hàm tạo, còn thiếu các hàm như `get()`, `log()` và `savedSales()`. [SQLiteDataStore.cpp](src/storage/SQLiteDataStore.cpp) mới giữ đường dẫn, chưa mở kết nối. Khi biên dịch lỗi, không chạy tệp thực thi cũ.
+[build.ps1](build.ps1) chỉ biên dịch các tệp `.cpp` trong `src/`. Bản ghép hiện lỗi liên kết vì [HRPaySystem.cpp](src/HRPaySystem.cpp) mới có hàm tạo, còn thiếu các hàm như `get()`, `log()` và `savedSales()`. [SQLiteDataStore.cpp](src/storage/SQLiteDataStore.cpp) mở kết nối khi gọi `load()` hoặc `save()`. Menu thử D3-07 vẫn dùng dữ liệu trong bộ nhớ. Khi biên dịch lỗi, không chạy tệp thực thi cũ.
 
 ## Tổ chức mã nguồn
 
@@ -98,8 +110,8 @@ if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 | `common` | Kiểu dùng chung, chuẩn hóa đầu vào và ngoại lệ |
 | `employee` | Hồ sơ, lương từng loại và quản lý danh sách bằng `EmployeeManager` |
 | `attendance` | Lịch, kỳ lương, bản ghi công và `AttendanceManager` |
-| `payroll` | Đầu vào tính và cập nhật lương. Phần lập bảng lương tháng và xuất CSV đang chờ tích hợp. |
-| `storage` | Khung lưu trữ SQLite |
+| `payroll` | Đầu vào, cấu hình và bản chụp kết quả lương. Phần lập bảng lương tháng và xuất CSV đang chờ tích hợp. |
+| `storage` | Lưu và khôi phục dữ liệu SQLite, quản lý kết nối và giao dịch |
 | `ui` | Menu, nhập và hiển thị dữ liệu, gọi `HRPaySystem` |
 
 Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integration/` chứa kiểm thử tích hợp, `doubles/` chứa các lớp thay thế và `data/` dành cho dữ liệu thử.
@@ -119,6 +131,7 @@ Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integr
 | D3-05 | Chuẩn hóa dữ liệu và lương Full-time | [Bảng test](docs/D4-testing/D3-05/D3-05-Test.md) | [Báo cáo](docs/D4-testing/D3-05/D3-05-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-05/D3-05-Review.docx) |
 | D3-06 | Quản lý nhân viên và menu 1 | [Bảng test](docs/D4-testing/D3-06/D3-06-Test.md) | [Báo cáo](docs/D4-testing/D3-06/D3-06-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-06/D3-06-Review.docx) |
 | D3-07 | Chấm công và menu 2 | [Bảng test](docs/D4-testing/D3-07/D3-07-Test.md) | [Báo cáo](docs/D4-testing/D3-07/D3-07-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-07/D3-07-Review.docx) |
+| D3-08 | Bản ghi lương và lưu trữ SQLite | [Bảng test](docs/D4-testing/D3-08/D3-08-Test.md) | [Báo cáo](docs/D4-testing/D3-08/D3-08-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-08/D3-08-Review.docx) |
 
 [Hướng dẫn demo D5](docs/D5-demo/README.md) mô tả mốc D3-01. Dùng [hướng dẫn chạy trên Windows](#chạy-trên-windows) ở đầu trang cho menu hiện tại.
 

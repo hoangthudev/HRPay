@@ -93,16 +93,13 @@ int main() {
                 !inFeb.hasSales());
     }
 
-    // S01: H=200 -> 9.981.481 (trả double chưa làm tròn).
+    // S01: BR-03 trả đủ lương cơ bản dù chưa đạt giờ chuẩn.
     {
         hr::SalesEmployee emp = makeSampleEmployee();
         hr::Employee& baseRef = emp;
         hr::SalaryInput in(200.0, dec2026, sampleSales);
         const double raw = baseRef.calculateSalary(in);
-        const long long rounded = std::llround(raw);
-        report(
-            "S01: H=200 -> 9.981.481 (double chưa làm tròn)",
-            rounded == 9981481 && std::fabs(raw - 9981481.481481481) < 1e-6);
+        report("S01: H=200 -> 10.500.000", raw == 10500000.0);
     }
 
     // S02: H=88, không có doanh số -> DS1.
@@ -156,14 +153,14 @@ int main() {
                 std::fabs(after.commissionRate - 5.0) < 1e-12);
     }
 
-    // S06: H=88 -> 6.351.852.
+    // S06: 88 giờ vẫn nhận đủ lương cơ bản và hoa hồng.
     {
         hr::SalesEmployee emp = makeSampleEmployee();
         hr::Employee& baseRef = emp;
         hr::SalaryInput in(88.0, dec2026, sampleSales);
         report(
-            "S06: H=88 -> 6.351.852",
-            std::llround(baseRef.calculateSalary(in)) == 6351852);
+            "S06: H=88 -> 10.500.000",
+            baseRef.calculateSalary(in) == 10500000.0);
     }
 
     // S07: H=-1 -> E_PAY_HOURS; H=8, DS=-1 -> DS3.
@@ -310,7 +307,7 @@ int main() {
         hr::SalaryInput in(200.0, dec2026, sampleSales);
         report(
             "Hồ sơ đã nghỉ khôi phục qua constructor và tính được lương",
-            !baseRef.isActive() && std::llround(baseRef.calculateSalary(in)) == 9981481);
+            !baseRef.isActive() && baseRef.calculateSalary(in) == 10500000.0);
 
         expectErrorCode("Hồ sơ đã nghỉ sửa lương -> MA5", "MA5", [&]() {
             baseRef.updateSalaryInfo(makeSalesCfg(8000000, 6.0));
@@ -333,6 +330,15 @@ int main() {
         report(
             "Cập nhật lương hợp lệ thành công",
             updated.baseSalary == 8000000 && std::fabs(updated.commissionRate - 10.0) < 1e-12);
+    }
+
+    {
+        const auto emp = makeSampleEmployee();
+        const hr::PayPeriod feb2026(2, 2026);
+        report("BR-03: 0,5 giờ, DS=0 -> đủ 7.000.000",
+               emp.calculateSalary(hr::SalaryInput(0.5, feb2026, 0)) == 7000000.0);
+        report("BR-03: 1 giờ, DS=5 -> giữ phần lẻ hoa hồng",
+               emp.calculateSalary(hr::SalaryInput(1.0, feb2026, 5)) == 7000000.25);
     }
 
     std::cout << "\nTổng kết SalesEmployeeTest: " << gPassed << " PASS, " << gFailed << " FAIL.\n";

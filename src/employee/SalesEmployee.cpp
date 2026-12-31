@@ -52,7 +52,8 @@ double SalesEmployee::calculateSalary(const SalaryInput& input) const {
         throw ValidationException("E_PAY_HOURS", "Số giờ làm việc phải lớn hơn 0.");
     }
     const Money sales = input.getSalesAmount();
-    return static_cast<double>(baseSalary) * input.ratio() +
+    // BR-03: Có giờ công thì Sales hưởng đủ lương cơ bản của kỳ.
+    return static_cast<double>(baseSalary) +
            static_cast<double>(sales) * commissionRate / 100.0;
 }
 

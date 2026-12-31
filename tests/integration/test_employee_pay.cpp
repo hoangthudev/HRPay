@@ -37,6 +37,6 @@ int main() {
         salaries.push_back(employee->calculateSalary(input));
     }
     check(salaries[0] == 280000, "Part-time: 8 giờ theo đơn giá 35.000");
-    check(salaries[1] == 130000, "Sales: 8/216 lương cơ bản và 5% doanh số");
+    check(salaries[1] == 2210000, "Sales: 8 giờ nhận đủ 2.160.000 và 5% của 1.000.000");
     return finish();
 }

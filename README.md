@@ -1,100 +1,130 @@
 # HRPay
 
-HRPay là đồ án C++17 về quản lý nhân viên, chấm công và tính lương theo tháng.
-
-Trên nhánh D3-01, chương trình chính in tên ứng dụng rồi thoát. Để kiểm tra hồ sơ nhân viên, chạy bộ kiểm thử tự động bên dưới. Menu nhập tay và kết nối SQLite chưa hoạt động trên nhánh này.
+HRPay là đồ án C++17 về quản lý nhân viên, chấm công và tính lương theo tháng. Các phần D3-01 đến D3-07 có thể kiểm thử riêng. Để nhập thử nhân viên và chấm công, hãy chạy menu D3-07.
 
 ## Chạy trên Windows
 
-Cài g++ hỗ trợ C++17 và thêm thư mục chứa g++ vào PATH. Mở PowerShell tại thư mục chứa README này và chạy lần lượt hai lệnh sau.
+Cài g++ hỗ trợ C++17, thêm thư mục chứa g++ vào `PATH` và mở PowerShell ở thư mục gốc HRPay. Kiểm tra bằng `g++ --version`.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1 -Menu
+```
+
+Script biên dịch lại menu rồi mở chương trình. Bản thử dùng [HRPaySystem trong bộ nhớ](tests/doubles/HRPaySystem.cpp) với các lớp nhân viên và chấm công thật. **Dữ liệu nhập thêm sẽ mất khi thoát.** Mục **3. Lương** hiện chỉ hiển thị thông báo tạm. Các công thức lương được kiểm thử riêng bên dưới.
+
+### Thử một lượt chấm công
+
+1. Chọn **1 → 1.2** để xem NV001, NV002 đang làm việc và NV003 đã nghỉ. Nhấn `0` để về menu chính.
+2. Chọn **2 → 2.3**, nhập `12/2026`. Ban đầu NV003 có 8 giờ, tổng của 3 người là 8 giờ.
+3. Chọn **2.1**, nhập lần lượt `NV001`, `01/12/2026` và `7,5`. Vào **2.3** xem lại kỳ đó. Tổng mới là 15,5 giờ.
+4. Chọn **2.2** để xem lịch sử, sửa hoặc xóa mềm theo số thứ tự hay ngày. Chỉ dòng còn hiệu lực được cộng vào tổng. Hồ sơ đã nghỉ chỉ được xem.
+5. Nhấn `0` để về menu chính, nhấn `0` lần nữa để thoát.
+
+### Quản lý nhân viên
+
+- **1.1** tạo hồ sơ. Chọn loại trước khi nhập các trường lương. Họ tên cần ít nhất hai từ, chỉ có chữ A–Z, a–z và dấu cách. Ví dụ `Do My An` hợp lệ, `Đỗ Mỹ An` bị `Employee` từ chối với mã `HT3`.
+- **1.2** liệt kê theo mã, kèm loại, trạng thái, cấu hình lương và số lượng.
+- **1.3** tìm chính xác mã, tìm một phần tên có hoặc không dấu, hoặc tìm theo loại. Chọn một mã trong kết quả. Nhấn `S` để sửa, Enter để giữ trường cũ, `H` để hủy khi nhập.
+- Nhấn `X` rồi xác nhận bằng `Y` để xóa hoặc chuyển nghỉ việc. Bản thử chỉ xét lịch sử công, kể cả dòng đã xóa mềm. Nếu từng có công, hồ sơ được giữ ở trạng thái đã nghỉ.
+
+## Kiểm thử D3-01
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1
+```
+
+Script biên dịch [EmployeeTest.cpp](tests/employee/EmployeeTest.cpp), in kết quả và lưu bảng UTF-8 tại `build/employee-results.md`. Mở bằng `Ctrl+Shift+V` trong VS Code để xem bảng. Khi gặp `FAIL`, tra ID và so sánh kết quả mong đợi với thực tế.
+
+## Kiểm thử D3-02 đến D3-07
+
+Chọn lệnh tương ứng trong PowerShell. Bỏ `-Menu` khi chạy kiểm thử tự động.
+
+```powershell
+# D3-02 · WorkDate, PayPeriod và lịch
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d302.ps1
+
+# D3-04 · Part-time và tính lương qua Employee
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d304.ps1
+
+# D3-05 và D3-06 · Chuẩn hóa, Full-time, quản lý nhân viên và giao diện
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1
+
+# D3-07 · Bản ghi công, sổ công và giao diện
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1
+```
+
+### Kiểm thử D3-03
+
+Chạy cả khối dưới đây để biên dịch và chạy lần lượt hai bộ thử. Phần nhập doanh số dùng [SalesInputDoubles.cpp](tests/doubles/SalesInputDoubles.cpp).
+
+```powershell
+New-Item -ItemType Directory -Force build/d303 | Out-Null
+$common = @('-std=c++17','-Wall','-Wextra','-Wpedantic','-Iinclude','src/common/ValidationException.cpp','src/employee/Employee.cpp','src/attendance/CalendarUtils.cpp','src/attendance/PayPeriod.cpp','src/employee/SalesEmployee.cpp','src/payroll/SalaryInput.cpp')
+g++ @common tests/employee/SalesEmployeeTest.cpp -o build/d303/sales.exe
+if ($LASTEXITCODE) { throw 'Build SalesEmployeeTest' }
+.\build\d303\sales.exe
+if ($LASTEXITCODE) { throw 'SalesEmployeeTest' }
+g++ @common tests/ui/SalesInputTest.cpp src/ui/SalesInput.cpp tests/doubles/SalesInputDoubles.cpp src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp -o build/d303/input.exe
+if ($LASTEXITCODE) { throw 'Build SalesInputTest' }
+.\build\d303\input.exe
+if ($LASTEXITCODE) { throw 'SalesInputTest' }
+```
+
+### Quy tắc tính lương cần đối chiếu
+
+| Loại | Cách tính trong mã hiện tại |
+| --- | --- |
+| Sales | Khi có công và đã nhập doanh số, hưởng đủ lương cơ bản cộng doanh số × tỷ lệ hoa hồng / 100 theo BR-03. Nhập 0 nếu không có doanh số. |
+| Part-time | Đơn giá × toàn bộ giờ thực tế, kể cả giờ lẻ và giờ vượt chuẩn. Giữ phần lẻ của tiền công khi trả kết quả. |
+| Full-time | (Lương cơ bản + phụ cấp) × min(1, giờ thực tế / giờ chuẩn của kỳ). |
+
+**Full-time còn khác thiết kế D2.** BR-01 và BR-02 dùng mốc 176 giờ, tính cả giờ vượt mức và trả đủ phụ cấp khi có công. Mã hiện tại dùng giờ chuẩn theo lịch, giới hạn tỷ lệ ở 1 và áp dụng tỷ lệ cho cả phụ cấp. Xem ca F04 trong [bảng D3-05](docs/D4-testing/D3-05/D3-05-Test.md) trước khi thay đổi công thức.
+
+## Biên dịch toàn ứng dụng
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 ```
 
-Script tạo thư mục `build/` và biên dịch các tệp `.cpp` trong `src/`. Khi chạy thành công, cửa sổ PowerShell hiện `HRPay - Human Resource & Payroll Management`. Sau khi sửa mã, hãy biên dịch lại trước khi chạy.
-
-## Kiểm thử D3-01
-
-Từ thư mục gốc, chạy riêng [EmployeeTest.cpp](tests/employee/EmployeeTest.cpp) bằng PowerShell.
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\employee\run.ps1
-```
-
-Script biên dịch lại bộ kiểm thử, in từng ca và lưu bảng UTF-8 vào `build/employee-results.md`. Nếu bảng bị xuống dòng trong Terminal, mở file này trong VS Code rồi nhấn `Ctrl+Shift+V`. Kết quả hiện tại là `D3-01: PASS | 76/76 đạt | 0 lỗi`. Khi có lỗi, tìm dòng `FAIL` và so sánh hai cột kết quả. Script trả mã lỗi sau khi chạy hết các ca.
-
-Xem [báo cáo Word D3-01](docs/D4-testing/D3-01-Bao-cao-kiem-thu.docx) để tra nhiệm vụ, mã lỗi, dữ liệu mẫu và kết quả của lần chạy đã ghi nhận.
-
-**Quy tắc họ tên hiện hành** khác với yêu cầu giữ dấu trong bản thiết kế D2 gốc. Tên phải có ít nhất hai từ, chỉ gồm chữ A–Z, a–z và dấu cách. Ví dụ, `Do My An` và `John Smith` hợp lệ. `Đỗ Mỹ An` báo `HT3` cả khi tạo mới và khi nạp lại hồ sơ.
-
-## Kiểm thử D3-04
-
-Chạy từ thư mục gốc với g++ hỗ trợ C++17 trên Windows.
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d304.ps1
-```
-
-Script biên dịch và chạy hai bộ kiểm thử với mã thật trong `src/`. Không cần SQLite hoặc bản ghép toàn ứng dụng.
-
-- [test_parttime.cpp](tests/employee/test_parttime.cpp) kiểm tra đơn giá, giờ lẻ, giờ vượt chuẩn, cập nhật thất bại và hồ sơ đã nghỉ. Lương Part-time bằng đơn giá nhân tổng giờ thực tế. Kết quả giữ phần lẻ để `PayrollManager` làm tròn một lần.
-- [test_employee_pay.cpp](tests/integration/test_employee_pay.cpp) lấy giờ và kỳ từ `AttendanceRecord`, tạo `SalaryInput` và gọi `calculateSalary()` qua `Employee` cho Part-time và Sales. Mỗi lớp con chọn công thức bằng cách ghi đè hàm ảo.
+[build.ps1](build.ps1) chỉ biên dịch các tệp `.cpp` trong `src/`. Bản ghép hiện lỗi liên kết vì [HRPaySystem.cpp](src/HRPaySystem.cpp) mới có hàm tạo, còn thiếu các hàm như `get()`, `log()` và `savedSales()`. [SQLiteDataStore.cpp](src/storage/SQLiteDataStore.cpp) mới giữ đường dẫn, chưa mở kết nối. Khi biên dịch lỗi, không chạy tệp thực thi cũ.
 
 ## Tổ chức mã nguồn
 
-`src/main.cpp` tạo `hr::HRPaySystem`, truyền vào `hr::ConsoleMenu` và gọi `menu.run()`. Hiện chương trình chỉ in tên ứng dụng, chưa mở kết nối SQLite.
+[src/main.cpp](src/main.cpp) tạo `hr::HRPaySystem`, truyền vào `hr::ConsoleMenu` rồi gọi `menu.run()`. Mỗi mô-đun có khai báo trong `include/` và cài đặt trong `src/`.
 
-Mỗi mô-đun có thư mục khai báo trong `include/` và thư mục cài đặt trong `src/`. Ví dụ, khai báo lớp nhân viên trong `include/employee/Employee.h`, cài đặt trong `src/employee/Employee.cpp` và dùng `#include "employee/Employee.h"`. Thêm include guard cho mỗi tệp .h.
-
-| Mô-đun | Trách nhiệm dự kiến |
+| Mô-đun | Trách nhiệm |
 | --- | --- |
-| employee | Mô hình nhân viên, tính lương theo loại nhân viên và dịch vụ kiểm tra trùng mã |
-| attendance | Bản ghi chấm công và dịch vụ xử lý chấm công |
-| payroll | Lập bảng lương tháng |
-| storage | Các repository lưu, tìm và cập nhật dữ liệu |
-| ui | Hiển thị menu, nhận dữ liệu và gọi các dịch vụ |
-| common | Kiểu dữ liệu và tiện ích dùng chung |
+| `common` | Kiểu dùng chung, chuẩn hóa đầu vào và ngoại lệ |
+| `employee` | Hồ sơ, lương từng loại và quản lý danh sách bằng `EmployeeManager` |
+| `attendance` | Lịch, kỳ lương, bản ghi công và `AttendanceManager` |
+| `payroll` | Đầu vào tính và cập nhật lương. Phần lập bảng lương tháng và xuất CSV đang chờ tích hợp. |
+| `storage` | Khung lưu trữ SQLite |
+| `ui` | Menu, nhập và hiển thị dữ liệu, gọi `HRPaySystem` |
 
-Trong `tests/`, đặt kiểm thử từng mô-đun vào thư mục cùng tên, kiểm thử tích hợp vào `integration/`, đối tượng giả vào `doubles/` và dữ liệu kiểm thử vào `data/`.
+Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integration/` chứa kiểm thử tích hợp, `doubles/` chứa các lớp thay thế và `data/` dành cho dữ liệu thử.
 
-| Thư mục | Cách sử dụng |
-| --- | --- |
-| `database/`, `libs/` | Lưu cấu trúc cơ sở dữ liệu và thư viện ngoài |
-| `data/samples/` | Chỉ dùng dữ liệu giả để chia sẻ qua Git |
-| `data/local/` | Dữ liệu riêng trên máy, Git bỏ qua |
-| `exports/`, `build/` | Báo cáo xuất ra và kết quả biên dịch, Git bỏ qua |
-
-## Kiểm thử D3-05 và D3-06
-
-Từ thư mục gốc, chạy bộ kiểm thử nghiệp vụ và giao diện trong PowerShell.
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d30506.ps1
-```
-
-Để nhập thử dữ liệu giả, thêm `-Menu` vào cuối lệnh rồi chọn **1. Nhân viên**. Bản thử dùng `EmployeeManager`, `InputNormalizer` và ba lớp nhân viên thật. Phần điều phối dùng `tests/doubles/HRPaySystem.cpp`, chỉ xét lịch sử công và giữ dữ liệu trong bộ nhớ đến khi thoát. Kiểm tra lịch sử lương, doanh số và lưu SQLite thuộc bản ghép D3-08 đến D3-10.
-
-- **1.1** tạo nhân viên. Nhập tên không dấu theo quy tắc D3-01. Chọn loại trước khi nhập các trường lương.
-- **1.2** xem danh sách theo mã, loại, trạng thái, cấu hình lương và số lượng.
-- **1.3** tìm chính xác mã, tìm một phần tên có hoặc không dấu, hoặc tìm theo loại. Chọn mã trong kết quả. Nhấn `S` để sửa, Enter để giữ giá trị hiện tại hoặc `X` để xem yêu cầu xác nhận xóa/nghỉ việc. Chỉ `Y` mới xác nhận.
-
-Nhấn `H` để hủy thao tác đang nhập. Nhấn `0` để quay lại menu chính.
+`database/` và `libs/` dành cho cấu trúc cơ sở dữ liệu và thư viện ngoài. Chỉ chia sẻ dữ liệu giả trong `data/samples/`. Git bỏ qua dữ liệu riêng trong `data/local/`, kết quả biên dịch trong `build/` và tệp xuất trong `exports/`.
 
 ## Tài liệu
 
-- [D1 – Yêu cầu](docs/D1-requirements/) gồm D1-05 và D1-07.
-- [D2 – Thiết kế](docs/D2-design/) gồm D2-01 và bản v2 của D2-02, D2-03.
-- D3 gồm mã nguồn, kiểm thử và dữ liệu mẫu trong kho.
-- [D4 – Kiểm thử](docs/D4-testing/) lưu hướng dẫn chạy, review và nhật ký AI.
-- [D5 – Demo](docs/D5-demo/README.md) hướng dẫn trình diễn chức năng hiện có.
+Đối chiếu yêu cầu D1 trong `docs/D1-requirements/` khi có tài liệu và [thiết kế D2](docs/D2-design/). Mỗi phần D3 có một thư mục trong [D4 – Kiểm thử](docs/D4-testing/). Các bảng ghi kết quả của từng lần chạy. Một số bộ dùng chung phép kiểm tra giao diện nên không cộng dồn để tính số ca duy nhất.
+
+| Phần | Phạm vi | Kiểm thử (.md) | Báo cáo (.docx) | Review (.docx) |
+| --- | --- | --- | --- | --- |
+| D3-01 | Hồ sơ và lớp cơ sở `Employee` | [Bảng test](docs/D4-testing/D3-01/D3-01-Test.md) | [Báo cáo](docs/D4-testing/D3-01/D3-01-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-01/D3-01-Review.docx) |
+| D3-02 | Ngày công, kỳ lương và lịch | [Bảng test](docs/D4-testing/D3-02/D3-02-Test.md) | [Báo cáo](docs/D4-testing/D3-02/D3-02-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-02/D3-02-Review.docx) |
+| D3-03 | Lương Sales và nhập doanh số | [Bảng test](docs/D4-testing/D3-03/D3-03-Test.md) | [Báo cáo](docs/D4-testing/D3-03/D3-03-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-03/D3-03-Review.docx) |
+| D3-04 | Lương Part-time và kiểm thử tích hợp | [Bảng test](docs/D4-testing/D3-04/D3-04-Test.md) | [Báo cáo](docs/D4-testing/D3-04/D3-04-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-04/D3-04-Review.docx) |
+| D3-05 | Chuẩn hóa dữ liệu và lương Full-time | [Bảng test](docs/D4-testing/D3-05/D3-05-Test.md) | [Báo cáo](docs/D4-testing/D3-05/D3-05-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-05/D3-05-Review.docx) |
+| D3-06 | Quản lý nhân viên và menu 1 | [Bảng test](docs/D4-testing/D3-06/D3-06-Test.md) | [Báo cáo](docs/D4-testing/D3-06/D3-06-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-06/D3-06-Review.docx) |
+| D3-07 | Chấm công và menu 2 | [Bảng test](docs/D4-testing/D3-07/D3-07-Test.md) | [Báo cáo](docs/D4-testing/D3-07/D3-07-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-07/D3-07-Review.docx) |
+
+[Hướng dẫn demo D5](docs/D5-demo/README.md) mô tả mốc D3-01. Dùng [hướng dẫn chạy trên Windows](#chạy-trên-windows) ở đầu trang cho menu hiện tại.
 
 ## Làm việc nhóm
 
-Khi dùng Codex, xem [quy ước phát triển](AGENTS.md) và [nhật ký AI](docs/D4-testing/AI-log.md) để tiếp tục công việc từ phiên trước.
-
-1. Cập nhật nhánh main bằng `git pull --ff-only` sau khi đã kết nối GitHub.
-2. Tạo nhánh cho từng việc, ví dụ `git switch -c feature/attendance`.
-3. Biên dịch, chạy thử và kiểm tra `git status` trước khi commit.
-4. Đẩy nhánh bằng `git push -u origin HEAD`, mở Pull Request vào main và nhờ một thành viên xem lại.
+1. Đọc [quy ước phát triển](AGENTS.md) và kiểm tra `git status --short --branch`. Giữ nguyên thay đổi của thành viên khác.
+2. Khi bắt đầu việc mới từ nhánh `main` sạch, cập nhật bằng `git pull --ff-only` rồi tạo nhánh, ví dụ `git switch -c feature/attendance`.
+3. Biên dịch, chạy kiểm thử liên quan, cập nhật tài liệu và kiểm tra `git diff --check`, `git status --short` trước khi commit.
+4. Đẩy nhánh bằng `git push -u origin HEAD`, mở Pull Request vào `main` và nhờ một thành viên xem lại.

@@ -46,3 +46,15 @@
 - Tạo dữ liệu giả, demo.ps1, run-d303.ps1 và run-all.ps1. Dựng từ thư mục mới bằng PowerShell với -NoProfile -ExecutionPolicy Bypass -File tests/run-all.ps1. Bản ghép và 10 tập lệnh đều đạt. Các bộ D3-09, D3-10, D3-11 lần lượt đạt 33/33, 34/34, 46/46. Các bộ cũ có lớp thay thế và ca dùng chung, xem phạm vi trong bảng tổng hợp.
 - Chạy demo.ps1 -Check -SkipBuild sau khi dựng thành công. Năm bước qua menu dòng và SQLite đạt, đối chiếu CSV 21.633.333 đồng, cờ cảnh báo và tổng 18.133.333 khi doanh số bằng 0. Tách phiên khỏi dữ liệu riêng.
 - Soạn hướng dẫn, đối chiếu YC1–YC3, tạo CSV theo phân công và tài liệu Word D1, D2, D4. Kiểm tra bố cục lần lượt 1, 3, 2 trang. Chưa xác nhận review cá nhân, điểm vấn đáp, thời gian trình diễn thực tế hay đo rò rỉ bộ nhớ. Nhật ký này ghi công việc AI hỗ trợ, từng người cần xác nhận phần đóng góp của mình.
+
+## 31/12/2026 — Rà soát sau D3 và chạy bản ghép
+
+- Đối chiếu D1, D2 tổng hợp, D3-12, mã và script. Đề xuất dọn tệp biên dịch cũ và 7 tệp .gitkeep thừa. Giữ results/ để đối chiếu minh chứng và kiểm tra tài liệu trong build/ trước khi dọn. Chưa xóa tệp.
+- Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` thành công. Chạy `@('0','Y') | .\build\hrpay.exe --line` tại gốc với SQLite cục bộ, mở menu rồi thoát mã 0. Không thao tác hồ sơ.
+- Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1 -Check -SkipBuild` đạt với bản ghép, SQLite riêng và dữ liệu giả, 5 nhân viên, 480 giờ, 3 kết quả lương, tổng 21.633.333 rồi 18.133.333 đồng sau cập nhật. Chưa thử TUI trực tiếp hoặc chạy lại toàn bộ bộ thử.
+
+## 31/12/2026 — Dọn thư mục sau D3
+
+- Đã xóa 188 tệp .exe và .o cũ, 10 tệp .gitkeep và 4 thư mục rỗng. data/samples/.gitkeep đã bị xóa trước lượt dọn. Giữ build/hrpay.exe và HRPay-D3-12.zip. Nén 735 tệp khác vào build/archive-before-cleanup.zip, so SHA-256 với từng bản gốc trước khi dọn. ZIP này chỉ lưu cục bộ.
+- Chuyển ba tệp results/ sang docs/D4-testing/archive/, dùng git hash-object đối chiếu với git ls-files -s results, cả ba khớp. Cập nhật README.
+- Chạy lại `@('0','Y') | .\build\hrpay.exe --line` sau khi dọn, vào menu và thoát mã 0. git diff --check đạt. Không sửa mã nguồn, chưa thử lại TUI hay toàn bộ kiểm thử.

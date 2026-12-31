@@ -47,6 +47,7 @@ try {
     Write-Host 'UI demo: in-memory HRPaySystem, no database writes.'
     $objects += 'tests/doubles/HRPaySystem.cpp'
     if ($Menu) {
+        $flags += '-DHRPAY_LINE_ONLY'
         Invoke-EmployeeCheck 'src/main.cpp'
     } else {
         if (!$Attendance) { Invoke-EmployeeCheck 'tests/ui/test_employee_menu.cpp' }

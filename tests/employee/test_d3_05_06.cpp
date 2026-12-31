@@ -1,3 +1,4 @@
+#include <functional>
 #include "common/InputNormalizer.h"
 #include "common/ValidationException.h"
 #include "employee/EmployeeManager.h"
@@ -11,8 +12,7 @@
 
 namespace {
 
-template <typename Fn>
-void expectErrorCode(Fn&& fn, const hr::Text& expectedCode, const char* label) {
+void expectErrorCode(const std::function<void()>& fn, const hr::Text& expectedCode, const char* label) {
     try {
         fn();
         std::cerr << "[FAIL] " << label << " did not throw (expected " << expectedCode << ")\n";

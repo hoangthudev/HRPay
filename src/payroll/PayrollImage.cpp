@@ -14,9 +14,16 @@ void require(bool valid) {
     if (!valid) throw ValidationException("E_PAY_DATA", "Dữ liệu lương lưu trữ không hợp lệ.");
 }
 
-template<class T>
-T number(const Text& s) {
-    T value{};
+Money amountOf(const Text& s) {
+    Money value{};
+    const auto end = s.data() + s.size();
+    auto parsed = std::from_chars(s.data(), end, value);
+    require(parsed.ec == std::errc{} && parsed.ptr == end);
+    return value;
+}
+
+double realOf(const Text& s) {
+    double value{};
     const auto end = s.data() + s.size();
     auto parsed = std::from_chars(s.data(), end, value);
     require(parsed.ec == std::errc{} && parsed.ptr == end);
@@ -37,7 +44,7 @@ using payroll::decimal;
 
 PayPeriod periodOf(const Text& key) {
     require(key.size() == 7 && key[4] == '-');
-    PayPeriod p(number<int>(key.substr(5)), number<int>(key.substr(0, 4)));
+    PayPeriod p(static_cast<int>(amountOf(key.substr(5))), static_cast<int>(amountOf(key.substr(0, 4))));
     require(p.key() == key);
     return p;
 }
@@ -64,20 +71,20 @@ Row encode(const PayrollRecord& row, bool monthly) {
 }
 
 PayrollRecord decode(const Row& r, const Employee& e, const PayPeriod& p) {
-    require(r[5] == e.getTypeName().substr(0, 1) && number<int>(r[7]) == p.standardHours());
-    const double hours = number<double>(r[6]);
+    require(r[5] == e.getTypeName().substr(0, 1) && amountOf(r[7]) == p.standardHours());
+    const double hours = realOf(r[6]);
     SalaryInput input = r[8] == none ? SalaryInput(hours, p)
-                                    : SalaryInput(hours, p, number<Money>(r[8]));
+                                    : SalaryInput(hours, p, amountOf(r[8]));
     SalaryUpdateInput cfg;
     cfg.hasBaseSalary = r[9] != none;
     cfg.hasAllowance = r[10] != none;
     cfg.hasHourlyRate = r[11] != none;
     cfg.hasCommissionRate = r[12] != none;
-    if (cfg.hasBaseSalary) cfg.baseSalary = number<Money>(r[9]);
-    if (cfg.hasAllowance) cfg.allowance = number<Money>(r[10]);
-    if (cfg.hasHourlyRate) cfg.hourlyRate = number<Money>(r[11]);
-    if (cfg.hasCommissionRate) cfg.commissionRate = number<double>(r[12]);
-    return PayrollRecord(r[0], r[4], e.getTypeName(), p, input, cfg, number<Money>(r[13]), r[14]);
+    if (cfg.hasBaseSalary) cfg.baseSalary = amountOf(r[9]);
+    if (cfg.hasAllowance) cfg.allowance = amountOf(r[10]);
+    if (cfg.hasHourlyRate) cfg.hourlyRate = amountOf(r[11]);
+    if (cfg.hasCommissionRate) cfg.commissionRate = realOf(r[12]);
+    return PayrollRecord(r[0], r[4], e.getTypeName(), p, input, cfg, amountOf(r[13]), r[14]);
 }
 
 } // namespace
@@ -104,13 +111,13 @@ void PayrollManager::restore(const Image& image, const EmployeeManager& employee
     for (const auto& r : group(image, "sales")) {
         require(r.size() == 3 && employees.get(r[0]).needsSalesAmount());
         periodOf(r[1]);
-        Money amount = number<Money>(r[2]);
+        Money amount = amountOf(r[2]);
         require(amount >= 0 && next.revenue[r[1]].emplace(r[0], amount).second);
     }
     for (const auto& r : group(image, "month_sheet")) {
         require(r.size() == 3 && (r[2] == "0" || r[2] == "1"));
         periodOf(r[0]);
-        require(totals.emplace(r[0], number<Money>(r[1])).second);
+        require(totals.emplace(r[0], amountOf(r[1])).second);
         next.dirty[r[0]] = r[2] == "1";
     }
     std::set<Row> seen;

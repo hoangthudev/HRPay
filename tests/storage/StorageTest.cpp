@@ -1,3 +1,4 @@
+#include <functional>
 #include "attendance/AttendanceManager.h"
 #include "common/ValidationException.h"
 #include "payroll/PayrollRecord.h"
@@ -34,8 +35,7 @@ void check(const Text& id, const Text& feature, const Text& input,
               << expected << " | " << actual << " | " << (expected == actual ? "PASS" : "FAIL") << " |\n";
 }
 
-template<class Action>
-Text code(Action action) {
+Text code(const std::function<void()>& action) {
     try { action(); return "OK"; }
     catch (const ValidationException& e) { return e.getErrorCode(); }
 }

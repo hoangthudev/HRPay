@@ -2,6 +2,18 @@
 
 HRPay là đồ án C++17 về quản lý nhân viên, chấm công và tính lương theo tháng. Bản ghép hỗ trợ quản lý hồ sơ, chấm công, tính lương và xuất báo cáo CSV. Dữ liệu được lưu tự động trong SQLite.
 
+## Bản tổng hợp D3-12
+
+- [Kịch bản demo 5 phút](docs/D5-demo/README.md) dùng 5 hồ sơ giả trong phiên riêng, tách khỏi dữ liệu làm việc.
+- [Đối chiếu YC1–YC3 và rubric](docs/D4-testing/D3-12/D3-12-Test.md) kèm kết quả từng bộ, [nhật ký AI](docs/D4-testing/AI-log.md) và [D1, D2, D4 bản nộp](docs/D3-12/).
+- Chạy từng lệnh dưới đây tùy mục đích. Lệnh đầu mở demo, lệnh thứ hai tự so CSV, lệnh cuối biên dịch và chạy tất cả bộ kiểm thử.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1 -Check
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-all.ps1
+```
+
 ## Chạy trên Windows
 
 Cài g++ hỗ trợ C++17, thêm thư mục chứa g++ vào `PATH` và mở PowerShell ở thư mục gốc HRPay. Kiểm tra bằng `g++ --version`.
@@ -154,7 +166,7 @@ if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 
 ## Tổ chức mã nguồn
 
-[src/main.cpp](src/main.cpp) tạo `hr::HRPaySystem`, truyền vào `hr::ConsoleMenu` rồi gọi `menu.run()`. Mỗi mô-đun có khai báo trong `include/` và cài đặt trong `src/`.
+[src/main.cpp](src/main.cpp) tạo `hr::HRPaySystem`, truyền vào `hr::ConsoleMenu` rồi gọi `menu.runInteractive()` hoặc `menu.run()` với `--line`. Mỗi mô-đun có khai báo trong `include/` và cài đặt trong `src/`.
 
 | Mô-đun | Trách nhiệm |
 | --- | --- |
@@ -187,7 +199,7 @@ Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integr
 | D3-10 | Kết nối toàn bộ nghiệp vụ | [Bảng test](docs/D4-testing/D3-10/D3-10-Test.md) | [Báo cáo](docs/D4-testing/D3-10/D3-10-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-10/D3-10-Review.docx) |
 | D3-11 | Giao diện TUI | [Bảng test](docs/D4-testing/D3-11/D3-11-Test.md) | [Báo cáo](docs/D4-testing/D3-11/D3-11-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-11/D3-11-Review.docx) |
 
-[Hướng dẫn demo D5](docs/D5-demo/README.md) mô tả mốc D3-01. Dùng [hướng dẫn chạy trên Windows](#chạy-trên-windows) ở đầu trang cho menu hiện tại.
+[Hướng dẫn demo D5](docs/D5-demo/README.md) trình bày luồng tích hợp từ hồ sơ đến CSV.
 
 ## Làm việc nhóm
 

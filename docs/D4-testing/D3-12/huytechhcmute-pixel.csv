@@ -1,0 +1,4 @@
+ID,Đầu vào,Mong đợi,Thực tế,Trạng thái,Commit nền,Commit D3-12,Người review
+D3-04 P02,7.5 giờ,262500,262500,Đạt,cc58d7c,Chưa commit,Chưa xác nhận
+D3-04 P04,Đơn giá 0,DG3,DG3,Đạt,cc58d7c,Chưa commit,Chưa xác nhận
+M02,Employee NV002,2800000,2800000,Đạt,cc58d7c,Chưa commit,Chưa xác nhận

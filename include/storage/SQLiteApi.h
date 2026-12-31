@@ -19,33 +19,39 @@ constexpr int ok = 0, row = 100, done = 101, nullType = 5;
 
 class Api {
     HMODULE module;
-    template<typename Function>
-    Function resolve(const char* name) {
+    void resolve(void* destination, size_t size, const char* name) {
         auto proc = GetProcAddress(module, name);
-        if (!proc) throw std::runtime_error("SQLite thiếu hàm bắt buộc.");
-        Function function;
-        static_assert(sizeof(function) == sizeof(proc));
-        std::memcpy(&function, &proc, sizeof(proc));
-        return function;
+        if (!proc || size != sizeof(proc)) throw std::runtime_error("SQLite thiếu hàm bắt buộc.");
+        std::memcpy(destination, &proc, size);
     }
 
 public:
-    explicit Api(HMODULE handle) : module(handle) {}
-    int (*open)(const char*, sqlite3**) = resolve<decltype(open)>("sqlite3_open");
-    int (*close)(sqlite3*) = resolve<decltype(close)>("sqlite3_close");
-    int (*prepare)(sqlite3*, const char*, int, sqlite3_stmt**, const char**) =
-        resolve<decltype(prepare)>("sqlite3_prepare_v2");
-    int (*finalize)(sqlite3_stmt*) = resolve<decltype(finalize)>("sqlite3_finalize");
-    int (*step)(sqlite3_stmt*) = resolve<decltype(step)>("sqlite3_step");
-    int (*reset)(sqlite3_stmt*) = resolve<decltype(reset)>("sqlite3_reset");
-    int (*bind)(sqlite3_stmt*, int, const char*, int, void(*)(void*)) =
-        resolve<decltype(bind)>("sqlite3_bind_text");
-    int (*type)(sqlite3_stmt*, int) = resolve<decltype(type)>("sqlite3_column_type");
-    const unsigned char* (*text)(sqlite3_stmt*, int) =
-        resolve<decltype(text)>("sqlite3_column_text");
-    int (*bytes)(sqlite3_stmt*, int) = resolve<decltype(bytes)>("sqlite3_column_bytes");
-    int (*count)(sqlite3_stmt*) = resolve<decltype(count)>("sqlite3_column_count");
-    int (*timeout)(sqlite3*, int) = resolve<decltype(timeout)>("sqlite3_busy_timeout");
+    explicit Api(HMODULE handle) : module(handle) {
+        resolve(&open, sizeof(open), "sqlite3_open");
+        resolve(&close, sizeof(close), "sqlite3_close");
+        resolve(&prepare, sizeof(prepare), "sqlite3_prepare_v2");
+        resolve(&finalize, sizeof(finalize), "sqlite3_finalize");
+        resolve(&step, sizeof(step), "sqlite3_step");
+        resolve(&reset, sizeof(reset), "sqlite3_reset");
+        resolve(&bind, sizeof(bind), "sqlite3_bind_text");
+        resolve(&type, sizeof(type), "sqlite3_column_type");
+        resolve(&text, sizeof(text), "sqlite3_column_text");
+        resolve(&bytes, sizeof(bytes), "sqlite3_column_bytes");
+        resolve(&count, sizeof(count), "sqlite3_column_count");
+        resolve(&timeout, sizeof(timeout), "sqlite3_busy_timeout");
+    }
+    int (*open)(const char*, sqlite3**) = nullptr;
+    int (*close)(sqlite3*) = nullptr;
+    int (*prepare)(sqlite3*, const char*, int, sqlite3_stmt**, const char**) = nullptr;
+    int (*finalize)(sqlite3_stmt*) = nullptr;
+    int (*step)(sqlite3_stmt*) = nullptr;
+    int (*reset)(sqlite3_stmt*) = nullptr;
+    int (*bind)(sqlite3_stmt*, int, const char*, int, void(*)(void*)) = nullptr;
+    int (*type)(sqlite3_stmt*, int) = nullptr;
+    const unsigned char* (*text)(sqlite3_stmt*, int) = nullptr;
+    int (*bytes)(sqlite3_stmt*, int) = nullptr;
+    int (*count)(sqlite3_stmt*) = nullptr;
+    int (*timeout)(sqlite3*, int) = nullptr;
 };
 
 inline const Api& api() {

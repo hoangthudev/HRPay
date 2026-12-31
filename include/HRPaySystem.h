@@ -4,6 +4,7 @@
 // D3-10 • Minh Luân
 // Điều phối các lớp quản lý, lưu trữ và xuất báo cáo. Chỉ đổi dữ liệu sau khi lưu thành công.
 
+#include <functional>
 #include "payroll/PayrollManager.h"
 #include "storage/SQLiteDataStore.h"
 #include "payroll/PayrollCsvExporter.h"
@@ -20,8 +21,8 @@ private:
     // Ảnh SQLite của lần nạp hoặc ghi thành công gần nhất.
     Image baseline;
 
-    template<class Change>
-    auto update(Change change);
+    using Change = std::function<void(EmployeeManager&, AttendanceManager&, PayrollManager&)>;
+    void update(const Change& change);
 
     // Tạo bản tạm để thay đổi dữ liệu.
     void stage(

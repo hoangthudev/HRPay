@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1480" viewBox="0 0 1440 1480">
+<rect width="1440" height="1480" fill="white"/>
+<g font-family="Arial" fill="#132c41" font-size="27">
+<rect x="10" y="30" width="440" height="178" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="10" y="30" width="440" height="52" fill="#214e64"/>
+<text x="230" y="66" text-anchor="middle" font-weight="bold" font-size="30" fill="white">ConsoleMenu</text>
+<text x="23" y="115" >− app : HRPaySystem&amp;</text>
+<path d="M10 128h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="23" y="161" >+ runInteractive()</text>
+<text x="23" y="196" >+ run()</text>
+<rect x="500" y="10" width="440" height="283" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="500" y="10" width="440" height="52" fill="#214e64"/>
+<text x="720" y="46" text-anchor="middle" font-weight="bold" font-size="30" fill="white">HRPaySystem</text>
+<text x="513" y="95" >− people, time, pay</text>
+<text x="513" y="130" >− store, csv, baseline</text>
+<path d="M500 143h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="513" y="176" >+ load(), close(), add()</text>
+<text x="513" y="211" >+ log(), runOne(), runMonth()</text>
+<text x="513" y="246" >+ exportMonth(), edit()</text>
+<text x="513" y="281" >− stage(), commit(), update()</text>
+<rect x="990" y="10" width="440" height="143" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="990" y="10" width="440" height="52" fill="#214e64"/>
+<text x="1210" y="46" text-anchor="middle" font-weight="bold" font-size="30" fill="white">SQLiteDataStore</text>
+<text x="1003" y="95" >− databasePath, db</text>
+<path d="M990 108h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="1003" y="141" >+ load(), saveIfUnchanged()</text>
+<rect x="990" y="202" width="440" height="143" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="990" y="202" width="440" height="52" fill="#214e64"/>
+<text x="1210" y="238" text-anchor="middle" font-weight="bold" font-size="30" fill="white">PayrollCsvExporter</text>
+<text x="1003" y="287" >—</text>
+<path d="M990 300h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="1003" y="333" >+ write(), filename()</text>
+<path d="M450 122H500 M484 111l16 11 -16 11" fill="none" stroke="#214e64" stroke-width="4" />
+<path d="M940 75h50" fill="none" stroke="#214e64" stroke-width="4" />
+<path d="M940 75l16 -10 16 10 -16 10z" fill="#214e64"/>
+<path d="M940 255h50" fill="none" stroke="#214e64" stroke-width="4" />
+<path d="M940 255l16 -10 16 10 -16 10z" fill="#214e64"/>
+<rect x="10" y="442" width="440" height="213" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="10" y="442" width="440" height="52" fill="#214e64"/>
+<text x="230" y="478" text-anchor="middle" font-weight="bold" font-size="30" fill="white">AttendanceManager</text>
+<text x="23" y="527" >− records : Logs</text>
+<path d="M10 540h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="23" y="573" >+ add(), revise(), erase()</text>
+<text x="23" y="608" >+ history(), total()</text>
+<text x="23" y="643" >+ dump(), restore()</text>
+<rect x="500" y="442" width="440" height="248" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="500" y="442" width="440" height="52" fill="#125e60"/>
+<text x="720" y="478" text-anchor="middle" font-weight="bold" font-size="30" fill="white">EmployeeManager</text>
+<text x="513" y="527" >− staff : vector&lt;</text>
+<text x="513" y="562" >    unique_ptr&lt;Employee&gt;&gt;</text>
+<path d="M500 575h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="513" y="608" >+ add(), edit(), get()</text>
+<text x="513" y="643" >+ search(), removeOrResign()</text>
+<text x="513" y="678" >+ dump(), restore()</text>
+<rect x="990" y="442" width="440" height="248" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="990" y="442" width="440" height="52" fill="#214e64"/>
+<text x="1210" y="478" text-anchor="middle" font-weight="bold" font-size="30" fill="white">PayrollManager</text>
+<text x="1003" y="527" >− individual, months</text>
+<text x="1003" y="562" >− revenue, dirty</text>
+<path d="M990 575h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="1003" y="608" >+ runOne(), runMonth()</text>
+<text x="1003" y="643" >+ sheet(), total(), stale()</text>
+<text x="1003" y="678" >− compute()</text>
+<path fill="#214e64" d="M560 293l11 16 -11 16 -11 -16z"/>
+<path d="M560 325V390H230V442" fill="none" stroke="#214e64" stroke-width="4" />
+<path fill="#214e64" d="M720 293l11 16 -11 16 -11 -16z"/>
+<path d="M720 325V390H720V442" fill="none" stroke="#214e64" stroke-width="4" />
+<path fill="#214e64" d="M880 293l11 16 -11 16 -11 -16z"/>
+<path d="M880 325V390H1210V442" fill="none" stroke="#214e64" stroke-width="4" />
+<rect x="10" y="796" width="440" height="248" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="10" y="796" width="440" height="52" fill="#214e64"/>
+<text x="230" y="832" text-anchor="middle" font-weight="bold" font-size="30" fill="white">AttendanceRecord</text>
+<text x="23" y="881" >− id : Text, date : WorkDate</text>
+<text x="23" y="916" >− hours, deleted</text>
+<path d="M10 929h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="23" y="962" >+ employee(), when(), value()</text>
+<text x="23" y="997" >+ revise(), markDeleted()</text>
+<text x="23" y="1032" >+ isDeleted()</text>
+<rect x="500" y="796" width="440" height="353" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="500" y="796" width="440" height="52" fill="#125e60"/>
+<text x="720" y="832" text-anchor="middle" font-weight="bold" font-size="30" fill="white">Employee {abstract}</text>
+<text x="513" y="881" >− employeeId, fullName</text>
+<text x="513" y="916" >− citizenId, phoneNumber</text>
+<text x="513" y="951" >− status : EmploymentStatus</text>
+<path d="M500 964h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="513" y="997" ># ensureActive()</text>
+<text x="513" y="1032" >+ virtual ~Employee()</text>
+<text x="513" y="1067" >+ calculateSalary(input) = 0</text>
+<text x="513" y="1102" >+ getTypeName() = 0</text>
+<text x="513" y="1137" >+ needsSalesAmount()</text>
+<rect x="990" y="796" width="440" height="283" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="990" y="796" width="440" height="52" fill="#214e64"/>
+<text x="1210" y="832" text-anchor="middle" font-weight="bold" font-size="30" fill="white">PayrollRecord</text>
+<text x="1003" y="881" >− id, name, type, rule</text>
+<text x="1003" y="916" >− period : PayPeriod</text>
+<text x="1003" y="951" >− input : SalaryInput</text>
+<text x="1003" y="986" >− config : SalaryUpdateInput</text>
+<text x="1003" y="1021" >− amount : Money</text>
+<path d="M990 1034h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="1003" y="1067" >+ pay(), getInput(), getRule()</text>
+<path fill="#214e64" d="M230 655l11 16 -11 16 -11 -16z"/>
+<path d="M230 687V796" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="245" y="782" >0..*</text>
+<path fill="#214e64" d="M720 690l11 16 -11 16 -11 -16z"/>
+<path d="M720 722V796" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="735" y="782" >0..*</text>
+<path fill="#214e64" d="M1210 690l11 16 -11 16 -11 -16z"/>
+<path d="M1210 722V796" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="1225" y="782" >0..*</text>
+<path d="M230 1274V1200H1210V1274 M720 1274V1180" fill="none" stroke="#214e64" stroke-width="4" />
+<path d="M720 1149l-17 31h34z" fill="white" stroke="#125e60" stroke-width="4"/>
+<rect x="10" y="1274" width="440" height="178" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="10" y="1274" width="440" height="52" fill="#125e60"/>
+<text x="230" y="1310" text-anchor="middle" font-weight="bold" font-size="30" fill="white">FullTimeEmployee</text>
+<text x="23" y="1359" >− baseSalary, allowance</text>
+<path d="M10 1372h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="23" y="1405" >+ calculateSalary(input)</text>
+<text x="23" y="1440" >+ getTypeName()</text>
+<rect x="500" y="1274" width="440" height="178" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="500" y="1274" width="440" height="52" fill="#125e60"/>
+<text x="720" y="1310" text-anchor="middle" font-weight="bold" font-size="30" fill="white">PartTimeEmployee</text>
+<text x="513" y="1359" >− hourlyRate</text>
+<path d="M500 1372h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="513" y="1405" >+ calculateSalary(input)</text>
+<text x="513" y="1440" >+ getTypeName()</text>
+<rect x="990" y="1274" width="440" height="178" fill="#f6fafb" stroke="#214e64" stroke-width="3"/>
+<rect x="990" y="1274" width="440" height="52" fill="#125e60"/>
+<text x="1210" y="1310" text-anchor="middle" font-weight="bold" font-size="30" fill="white">SalesEmployee</text>
+<text x="1003" y="1359" >− baseSalary, commissionRate</text>
+<path d="M990 1372h440" fill="none" stroke="#214e64" stroke-width="4" />
+<text x="1003" y="1405" >+ calculateSalary(input)</text>
+<text x="1003" y="1440" >+ getTypeName()</text>
+</g>
+</svg>

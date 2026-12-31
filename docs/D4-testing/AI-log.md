@@ -39,3 +39,10 @@
 - `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d311.ps1` đạt 46/46 với sự kiện mô phỏng tại Screen, kiểm tra khung hình, SQLite thật và CSV trên dữ liệu giả. Bộ console ẩn được kiểm tra riêng. Bảng sáu cột và hai tài liệu Word (2 và 3 trang) lưu ở D3-11. Đã kiểm tra bố cục từng trang.
 - Cùng lệnh PowerShell cho tests/run-d310.ps1 (34/34), run-d309.ps1 (33/33), run-d30506.ps1 và run-d307.ps1 đều đạt. Chạy thêm run-d307.ps1 -Menu với đầu vào 0, bản thử dùng HRPaySystem trong bộ nhớ vẫn thoát đúng. Không cộng dồn các phép thử chung.
 - Chạy git diff --check và git status --short. Chưa kiểm tra nhiều terminal, bộ gõ tiếng Việt, chuột vật lý và hệ điều hành khác. Khi không có console Windows tương tác, dùng menu theo dòng.
+
+## D3-12 · Tổng hợp và kiểm tra bản ghép · 31/12/2026
+
+- Codex đọc đề Group_Project.pdf, D1, D2, phân công D3, các bảng D4 và mã nguồn. Theo mục 6.3, thay template tự viết trong phần điều phối, đọc số, liên kết SQLite và trợ giúp kiểm thử. Giữ nguyên công thức lương. Soát sai lệch ví dụ Sales cũ với BR-03 và ghi trong [bảng tổng hợp](D3-12/D3-12-Test.md).
+- Tạo dữ liệu giả, demo.ps1, run-d303.ps1 và run-all.ps1. Dựng từ thư mục mới bằng PowerShell với -NoProfile -ExecutionPolicy Bypass -File tests/run-all.ps1. Bản ghép và 10 tập lệnh đều đạt. Các bộ D3-09, D3-10, D3-11 lần lượt đạt 33/33, 34/34, 46/46. Các bộ cũ có lớp thay thế và ca dùng chung, xem phạm vi trong bảng tổng hợp.
+- Chạy demo.ps1 -Check -SkipBuild sau khi dựng thành công. Năm bước qua menu dòng và SQLite đạt, đối chiếu CSV 21.633.333 đồng, cờ cảnh báo và tổng 18.133.333 khi doanh số bằng 0. Tách phiên khỏi dữ liệu riêng.
+- Soạn hướng dẫn, đối chiếu YC1–YC3, tạo CSV theo phân công và tài liệu Word D1, D2, D4. Kiểm tra bố cục lần lượt 1, 3, 2 trang. Chưa xác nhận review cá nhân, điểm vấn đáp, thời gian trình diễn thực tế hay đo rò rỉ bộ nhớ. Nhật ký này ghi công việc AI hỗ trợ, từng người cần xác nhận phần đóng góp của mình.

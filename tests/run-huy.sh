@@ -40,7 +40,7 @@ for name in FullTimeEmployee SalesEmployee; do
 done
 
 if [ "$1" = "menu" ]; then
-    g++ $FLAGS src/main.cpp "$OUT"/*.o $SQLITE -o "$OUT/menu" && "$OUT/menu"
+    g++ $FLAGS -DHRPAY_LINE_ONLY src/main.cpp "$OUT"/*.o $SQLITE -o "$OUT/menu" && "$OUT/menu"
     exit
 fi
 

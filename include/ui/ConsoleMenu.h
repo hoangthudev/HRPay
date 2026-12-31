@@ -31,6 +31,7 @@ public:
 
     // Huy • D3-11 • ConsoleMenu.cpp
     void run();
+    void runInteractive();
 };
 
 } // namespace hr

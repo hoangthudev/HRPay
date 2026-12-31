@@ -11,9 +11,29 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 ```
 
-Chạy từ thư mục gốc. Ứng dụng nạp `data/local/hrpay.db` khi mở. Lần đầu danh sách trống. Dùng 1.1 để tạo nhân viên và 2.1 để ghi công trước khi tính lương.
+Chạy từ thư mục gốc. Ứng dụng nạp `data/local/hrpay.db` khi mở. Lần đầu danh sách trống. Trong TUI, nhấn F2 để thêm nhân viên, sau đó chọn 2 và nhấn F2 để ghi công.
 
-### Tính lương và xuất báo cáo D3-09
+## D3-11 — Giao diện TUI
+
+Chạy `.\build\hrpay.exe` trực tiếp trong Windows Terminal hoặc PowerShell có console tương tác. Giao diện dùng Windows Console API, không cần cài thêm thư viện. Cửa sổ tối thiểu 80 cột × 24 dòng, nên dùng 110 × 30 để đọc các mức lương dài.
+
+| Màn hình | Thao tác chính |
+| --- | --- |
+| 0 Tổng quan | Xem số người đang làm, số người có công, tổng giờ và quỹ lương của kỳ |
+| 1 Nhân viên | F2 thêm, F3 tìm theo mã, tên hoặc loại, Enter xem chi tiết, F4 sửa, Del xóa hoặc cho nghỉ |
+| 2 Chấm công | F2 ghi công, Enter mở lịch sử của người đang chọn, F4 sửa giờ, Del xóa mềm |
+| 3 Tính lương | F6 tính cá nhân, F7 lập bảng cho toàn kỳ, kể cả khi danh sách đang lọc |
+| 4 Báo cáo | Enter xem dòng đã chọn, F7 lập lại, F8 xuất vào `exports/BangLuong_MM_YYYY.csv` |
+
+- Nhấn 0–4 để mở thẳng màn hình. Tab đổi giữa thanh bên và bảng. Dùng ↑ ↓, PgUp/PgDn, Home/End hoặc chuột để chọn dòng. Bấm nút hành động để thực hiện. Esc quay lại, bỏ lọc hoặc mở xác nhận thoát từ thanh bên.
+- F5 đổi kỳ theo MM/YYYY. Giờ công được ghi theo ngày nhập. F9 nạp lại SQLite, hữu ích khi nhận `E_CONFLICT`.
+- Trong biểu mẫu, dùng Tab, Shift+Tab hoặc Enter để chuyển ô. Dùng ← → để đổi loại hoặc di chuyển con trỏ, Ctrl+U xóa nội dung ô. Khi nút Lưu được chọn, nhấn Enter để gửi. Esc hủy. Xóa, thoát và ghi đè CSV mặc định chọn Hủy.
+- Khi nhập doanh số, giữ giá trị cũ hoặc nhập 0 nếu không có. Xem cảnh báo trên đầu màn hình trước khi xuất bảng cũ.
+- Dùng `.\build\hrpay.exe --line` để chạy menu nhập số. Chế độ này cũng được dùng khi chuyển hướng đầu vào hoặc đầu ra, khi không mở được console Windows và trên nền tảng khác. Hai chế độ dùng chung HRPaySystem và dữ liệu.
+
+Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d311.ps1`. [TuiTest.cpp](tests/ui/TuiTest.cpp) mô phỏng sự kiện phím, chuột và kiểm tra khung hình cùng dữ liệu thật của các lớp trong src trên SQLite thử. Kết quả nằm tại `build/d311/results.md`.
+
+### Tính lương và xuất báo cáo D3-09 trong chế độ --line
 
 Chọn **3. Lương** và nhập kỳ theo dạng `MM/YYYY`.
 
@@ -34,7 +54,7 @@ Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1
 4. Chọn **2.2** để xem lịch sử, sửa hoặc xóa mềm theo số thứ tự hay ngày. Chỉ dòng còn hiệu lực được cộng vào tổng. Hồ sơ đã nghỉ chỉ được xem.
 5. Nhấn `0` để về menu chính, nhấn `0` lần nữa để thoát.
 
-### Quản lý nhân viên
+### Quản lý nhân viên trong chế độ --line
 
 - **1.1** tạo hồ sơ. Chọn loại trước khi nhập các trường lương. Họ tên cần ít nhất hai từ, chỉ có chữ A–Z, a–z và dấu cách. Ví dụ `Do My An` hợp lệ, `Đỗ Mỹ An` bị `Employee` từ chối với mã `HT3`.
 - **1.2** liệt kê theo mã, kèm loại, trạng thái, cấu hình lương và số lượng.
@@ -112,7 +132,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d308.ps1
 
 [HRPaySystem](src/HRPaySystem.cpp) nạp hồ sơ trước, sau đó nạp công và lương. Mỗi lần sửa, hệ thống kiểm tra trên bản tạm, ghi đủ năm nhóm trong một giao dịch SQLite rồi mới thay dữ liệu trong bộ nhớ. Bảng tháng chưa có cảnh báo phải khớp với giờ công và cấu hình lương. Bảng đã cảnh báo giữ nguyên thông tin của lần lập gần nhất.
 
-- Nếu gặp `E_CONFLICT`, một phiên khác đã thay đổi dữ liệu. Mở lại HRPay, kiểm tra thay đổi mới nhất rồi nhập lại thao tác cần thiết. Chương trình không tự gộp hai phiên.
+- Nếu gặp `E_CONFLICT`, một phiên khác đã thay đổi dữ liệu. Dùng F9 trong TUI hoặc mở lại HRPay, kiểm tra thay đổi mới nhất rồi nhập lại thao tác cần thiết. Chương trình không tự gộp hai phiên.
 - Nếu gặp `E_STORAGE`, kiểm tra đường dẫn và kết nối đang giữ khóa. Khi nạp lỗi, giữ tệp gốc để kiểm tra và dùng bản sao lưu hợp lệ nếu cần phục hồi.
 
 Chạy kiểm thử tích hợp từ thư mục gốc bằng PowerShell.
@@ -165,6 +185,7 @@ Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integr
 | D3-08 | Bản ghi lương và lưu trữ SQLite | [Bảng test](docs/D4-testing/D3-08/D3-08-Test.md) | [Báo cáo](docs/D4-testing/D3-08/D3-08-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-08/D3-08-Review.docx) |
 | D3-09 | Tính lương và xuất CSV | [Bảng test](docs/D4-testing/D3-09/D3-09-Test.md) | [Báo cáo](docs/D4-testing/D3-09/D3-09-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-09/D3-09-Review.docx) |
 | D3-10 | Kết nối toàn bộ nghiệp vụ | [Bảng test](docs/D4-testing/D3-10/D3-10-Test.md) | [Báo cáo](docs/D4-testing/D3-10/D3-10-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-10/D3-10-Review.docx) |
+| D3-11 | Giao diện TUI | [Bảng test](docs/D4-testing/D3-11/D3-11-Test.md) | [Báo cáo](docs/D4-testing/D3-11/D3-11-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-11/D3-11-Review.docx) |
 
 [Hướng dẫn demo D5](docs/D5-demo/README.md) mô tả mốc D3-01. Dùng [hướng dẫn chạy trên Windows](#chạy-trên-windows) ở đầu trang cho menu hiện tại.
 

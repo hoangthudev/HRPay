@@ -1,18 +1,32 @@
 # HRPay
 
-HRPay là đồ án C++17 về quản lý nhân viên, chấm công và tính lương theo tháng. Các phần D3-01 đến D3-08 có thể kiểm thử riêng. Để nhập thử nhân viên và chấm công, hãy chạy menu D3-07.
+HRPay là đồ án C++17 về quản lý nhân viên, chấm công và tính lương theo tháng. Bản ghép hỗ trợ quản lý hồ sơ, chấm công, tính lương và xuất báo cáo CSV. Dữ liệu được lưu tự động trong SQLite.
 
 ## Chạy trên Windows
 
 Cài g++ hỗ trợ C++17, thêm thư mục chứa g++ vào `PATH` và mở PowerShell ở thư mục gốc HRPay. Kiểm tra bằng `g++ --version`.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1 -Menu
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 ```
 
-Script biên dịch lại menu rồi mở chương trình. Bản thử dùng [HRPaySystem trong bộ nhớ](tests/doubles/HRPaySystem.cpp) với các lớp nhân viên và chấm công thật. **Dữ liệu nhập thêm sẽ mất khi thoát.** Mục **3. Lương** hiện chỉ hiển thị thông báo tạm. Các công thức lương được kiểm thử riêng bên dưới.
+Chạy từ thư mục gốc. Ứng dụng nạp `data/local/hrpay.db` khi mở. Lần đầu danh sách trống. Dùng 1.1 để tạo nhân viên và 2.1 để ghi công trước khi tính lương.
 
-### Thử một lượt chấm công
+### Tính lương và xuất báo cáo D3-09
+
+Chọn **3. Lương** và nhập kỳ theo dạng `MM/YYYY`.
+
+- **3.1** tính riêng một mã. Với Sales, nhập 0 nếu không có doanh số, Enter để giữ số đã lưu hoặc H để hủy.
+- **3.2** lập bảng cho người có công, kể cả người đã nghỉ. Tính lại dùng cấu hình hiện hành. Khi kỳ không có công hoặc có lỗi, hệ thống giữ bảng cũ.
+- **3.3** xem bảng đã lập và tổng quỹ. Thay đổi giờ, doanh số hoặc mức lương liên quan sẽ bật cảnh báo. Chạy lại 3.2 để cập nhật.
+- **3.4** xuất bản chụp đã lập vào `exports/BangLuong_MM_YYYY.csv`. Xác nhận Y khi ghi đè. Cột `CanTinhLai` bằng 1 nếu nguồn đã thay đổi.
+
+Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d309.ps1` để thử với SQLite riêng. Xem kết quả tại `build/d309/results.md`.
+
+### Thử một lượt chấm công với bản D3-07
+
+Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d307.ps1 -Menu` để dùng [hệ thống thay thế](tests/doubles/HRPaySystem.cpp). Bản này có dữ liệu giả trong bộ nhớ, mất dữ liệu khi thoát và chỉ có thông báo tạm ở mục 3.
 
 1. Chọn **1 → 1.2** để xem NV001, NV002 đang làm việc và NV003 đã nghỉ. Nhấn `0` để về menu chính.
 2. Chọn **2 → 2.3**, nhập `12/2026`. Ban đầu NV003 có 8 giờ, tổng của 3 người là 8 giờ.
@@ -64,13 +78,15 @@ g++ @common tests/employee/SalesEmployeeTest.cpp -o build/d303/sales.exe
 if ($LASTEXITCODE) { throw 'Build SalesEmployeeTest' }
 .\build\d303\sales.exe
 if ($LASTEXITCODE) { throw 'SalesEmployeeTest' }
-g++ @common tests/ui/SalesInputTest.cpp src/ui/SalesInput.cpp tests/doubles/SalesInputDoubles.cpp src/HRPaySystem.cpp src/storage/SQLiteDataStore.cpp -o build/d303/input.exe
+g++ @common tests/ui/SalesInputTest.cpp src/ui/SalesInput.cpp tests/doubles/SalesInputDoubles.cpp src/storage/SQLiteDataStore.cpp -o build/d303/input.exe
 if ($LASTEXITCODE) { throw 'Build SalesInputTest' }
 .\build\d303\input.exe
 if ($LASTEXITCODE) { throw 'SalesInputTest' }
 ```
 
-### Quy tắc tính lương cần đối chiếu
+<a id="quy-tắc-tính-lương-cần-đối-chiếu"></a>
+
+### Quy tắc tính lương đã thống nhất
 
 | Loại | Cách tính trong mã hiện tại |
 | --- | --- |
@@ -78,7 +94,7 @@ if ($LASTEXITCODE) { throw 'SalesInputTest' }
 | Part-time | Đơn giá × toàn bộ giờ thực tế, kể cả giờ lẻ và giờ vượt chuẩn. Giữ phần lẻ của tiền công khi trả kết quả. |
 | Full-time | (Lương cơ bản + phụ cấp) × min(1, giờ thực tế / giờ chuẩn của kỳ). |
 
-**Full-time còn khác thiết kế D2.** BR-01 và BR-02 dùng mốc 176 giờ, tính cả giờ vượt mức và trả đủ phụ cấp khi có công. Mã hiện tại dùng giờ chuẩn theo lịch, giới hạn tỷ lệ ở 1 và áp dụng tỷ lệ cho cả phụ cấp. Xem ca F04 trong [bảng D3-05](docs/D4-testing/D3-05/D3-05-Test.md) trước khi thay đổi công thức.
+**Giờ chuẩn Full-time** bằng số ngày trong tháng trừ các Chủ nhật, nhân 8 giờ. Tỷ lệ tối đa là 1 và áp dụng cho cả lương cơ bản lẫn phụ cấp. Ví dụ, tháng 02/2026 có 192 giờ chuẩn, tháng 12/2026 có 216 giờ chuẩn. Xem [các ca F01–F04](docs/D4-testing/D3-05/D3-05-Test.md).
 
 ## Kiểm thử D3-08
 
@@ -90,7 +106,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-d308.ps1
 
 - `PayrollRecord` giữ thông tin tại thời điểm tính, bao gồm đầu vào, cấu hình, số tiền đã làm tròn và phiên bản quy tắc.
 - `SQLiteDataStore::save()` thay **toàn bộ** dữ liệu bằng một `Image` trong một giao dịch. Gom đủ các nhóm `employee`, `work`, `sales`, `month_sheet` và `result` trước khi lưu. Nhóm bị bỏ qua sẽ mất dữ liệu cũ nếu giao dịch thành công.
-- `load()` đọc các nhóm trong cùng một giao dịch. Khi ghép hệ thống, khôi phục nhân viên trước, sau đó khôi phục công và lương vào các bộ quản lý tạm. Chỉ đổi dữ liệu đang dùng sau khi mọi bước thành công.
+- `load()` đọc các nhóm trong cùng một giao dịch. HRPaySystem khôi phục nhân viên, công và lương vào các bộ quản lý tạm, rồi đổi dữ liệu đang dùng sau khi mọi bước thành công.
 
 ## Biên dịch toàn ứng dụng
 
@@ -99,7 +115,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 ```
 
-[build.ps1](build.ps1) chỉ biên dịch các tệp `.cpp` trong `src/`. Bản ghép hiện lỗi liên kết vì [HRPaySystem.cpp](src/HRPaySystem.cpp) mới có hàm tạo, còn thiếu các hàm như `get()`, `log()` và `savedSales()`. [SQLiteDataStore.cpp](src/storage/SQLiteDataStore.cpp) mở kết nối khi gọi `load()` hoặc `save()`. Menu thử D3-07 vẫn dùng dữ liệu trong bộ nhớ. Khi biên dịch lỗi, không chạy tệp thực thi cũ.
+[build.ps1](build.ps1) chỉ biên dịch các tệp `.cpp` trong `src/`. Nếu nạp SQLite thất bại, chương trình báo lỗi và dừng trước khi mở menu.
 
 ## Tổ chức mã nguồn
 
@@ -110,7 +126,7 @@ if ($LASTEXITCODE -eq 0) { .\build\hrpay.exe }
 | `common` | Kiểu dùng chung, chuẩn hóa đầu vào và ngoại lệ |
 | `employee` | Hồ sơ, lương từng loại và quản lý danh sách bằng `EmployeeManager` |
 | `attendance` | Lịch, kỳ lương, bản ghi công và `AttendanceManager` |
-| `payroll` | Đầu vào, cấu hình và bản chụp kết quả lương. Phần lập bảng lương tháng và xuất CSV đang chờ tích hợp. |
+| `payroll` | Đầu vào, cấu hình và bản chụp kết quả lương. PayrollManager lập bảng tháng và PayrollCsvExporter xuất CSV. |
 | `storage` | Lưu và khôi phục dữ liệu SQLite, quản lý kết nối và giao dịch |
 | `ui` | Menu, nhập và hiển thị dữ liệu, gọi `HRPaySystem` |
 
@@ -132,6 +148,7 @@ Trong `tests/`, kiểm thử mô-đun nằm trong thư mục cùng tên. `integr
 | D3-06 | Quản lý nhân viên và menu 1 | [Bảng test](docs/D4-testing/D3-06/D3-06-Test.md) | [Báo cáo](docs/D4-testing/D3-06/D3-06-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-06/D3-06-Review.docx) |
 | D3-07 | Chấm công và menu 2 | [Bảng test](docs/D4-testing/D3-07/D3-07-Test.md) | [Báo cáo](docs/D4-testing/D3-07/D3-07-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-07/D3-07-Review.docx) |
 | D3-08 | Bản ghi lương và lưu trữ SQLite | [Bảng test](docs/D4-testing/D3-08/D3-08-Test.md) | [Báo cáo](docs/D4-testing/D3-08/D3-08-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-08/D3-08-Review.docx) |
+| D3-09 | Tính lương và xuất CSV | [Bảng test](docs/D4-testing/D3-09/D3-09-Test.md) | [Báo cáo](docs/D4-testing/D3-09/D3-09-Bao-cao-kiem-thu.docx) | [Review](docs/D4-testing/D3-09/D3-09-Review.docx) |
 
 [Hướng dẫn demo D5](docs/D5-demo/README.md) mô tả mốc D3-01. Dùng [hướng dẫn chạy trên Windows](#chạy-trên-windows) ở đầu trang cho menu hiện tại.
 

@@ -114,7 +114,10 @@ void testFullTimeEmployee() {
     assert(std::llround(baseRef.calculateSalary(hr::SalaryInput(200.0, p))) == 8333333);
     assert(std::llround(baseRef.calculateSalary(hr::SalaryInput(216.0, p))) == 9000000);
     assert(std::llround(baseRef.calculateSalary(hr::SalaryInput(224.0, p))) == 9000000);
-    assert(std::llround(baseRef.calculateSalary(hr::SalaryInput(176.0, p))) == 7333333);
+    // F04: cùng 192 giờ, đủ chuẩn tháng 2 nhưng dưới chuẩn tháng 12.
+    const hr::PayPeriod feb(2, 2026);
+    assert(std::llround(baseRef.calculateSalary(hr::SalaryInput(192.0, feb))) == 9000000 &&
+           std::llround(baseRef.calculateSalary(hr::SalaryInput(192.0, p))) == 8000000);
 
     // F05: PC = -1 -> ném PC3 và giữ PC cũ
     expectErrorCode([&] { emp.updateSalaryInfo(ftCfg(8000000, -1)); }, "PC3", "F05 negative allowance");

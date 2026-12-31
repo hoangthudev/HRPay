@@ -13,11 +13,6 @@ case "$(uname -s)" in MINGW*|MSYS*) SQLITE="" ;; esac
 
 compile() { g++ $FLAGS -c "$1" -o "$OUT/$2.o" || { echo "LỖI BIÊN DỊCH: $1"; exit 1; }; }
 
-if grep -q "HRPaySystem::log" src/HRPaySystem.cpp; then
-    echo "HRPaySystem thật đã có. Hãy xóa các bản tạm và chạy cả chương trình."
-    exit 1
-fi
-
 # Code của Huy.
 for f in attendance/CalendarUtils attendance/PayPeriod attendance/WorkDate attendance/AttendanceRecord \
          attendance/AttendanceManager employee/PartTimeEmployee \
